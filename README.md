@@ -145,6 +145,62 @@ flowchart LR
 
 Producer API names are **Namf, Nsmf, Nnssf, Nnrf, Nausf, Nudm, Npcf, Nudr, Nnef, and Nchf**. Reference-point labels in the diagrams identify key NF relationships; the flow details below pair them with the corresponding procedures.
 
+##### 5G SA diagram scope note
+
+The SA diagrams above are **intentionally simplified** for readability. They show the primary access, session, policy, subscriber-data, discovery, charging, and exposure functions, but they are **not exhaustive**.
+
+The following 5GC network elements are not shown in the first two diagrams because they were omitted for visual clarity or because they are supporting functions that can be added in expanded views:
+
+- **SMSF** — Session Management Function support for SMS-based services
+- **5G-EIR-BE** — 5G Equipment Identity Register back-end
+- **5G-EIR-FE** — 5G Equipment Identity Register front-end
+
+These functions are valid parts of the 5G core ecosystem and may be relevant in deployments, but they were kept out of the main access/session diagrams to avoid overcrowding.
+
+#### Diagram 3. Expanded 5G core supporting-services view including omitted functions
+
+```mermaid
+flowchart LR
+    subgraph AccessSupport["5G core support functions"]
+        AMF["AMF\nAccess and mobility"]
+        SMF["SMF\nSessions"]
+        SMSF["SMSF\nSMS session support"]
+        AUSF["AUSF\nAuthentication"]
+        UDM["UDM\nSubscriber data"]
+        UDR["UDR\nData repository"]
+        NRF["NRF\nNF discovery"]
+        NEF["NEF\nControlled exposure"]
+        NSSF["NSSF\nSlice selection"]
+        PCF["PCF\nPolicy"]
+        CHF["CHF\nCharging"]
+        EIRBE["5G-EIR-BE\nBackend"]
+        EIRFE["5G-EIR-FE\nFrontend"]
+    end
+
+    AMF <-->|"N12"| AUSF
+    AUSF <-->|"N13"| UDM
+    UDM <-->|"N35"| UDR
+    AMF <-->|"N8"| UDM
+    SMF <-->|"N10"| UDM
+    AMF <-->|"N22"| NSSF
+    AMF <-->|"Nnrf"| NRF
+    SMF <-->|"Nchf"| CHF
+    PCF <-->|"N36"| UDR
+    NEF <-->|"N37"| UDR
+    AF5["AF\nApplication"] <-->|"N5"| PCF
+    SMSF <-->|"SMS policy / procedures"| AMF
+    EIRFE <-->|"equipment identity query"| EIRBE
+    EIRFE <-->|"policy / screening"| AMF
+```
+
+*Expanded supporting-services view: this adds SMSF and 5G-EIR front-end/back-end functions without changing the main access/session view.*
+
+##### Why these functions were not in the first diagram
+
+- **SMSF** is an auxiliary service-support function rather than a primary access/session controller.
+- **5G-EIR-BE / 5G-EIR-FE** are specialized equipment-identity functions and would have made the main SA diagram too dense.
+- The README keeps the first SA diagram focused on the most common access/session path and uses the supporting-services diagram for identity, discovery, policy, and exposure functions.
+
 #### 5G SA flow details
 
 ##### Discovery and slice selection
@@ -178,7 +234,7 @@ N1/N2 session signaling configures UE and gNB resources and N3 tunnel informatio
 
 Mobility updates tunnels, and session release removes the associated resources and forwarding state. AMF, SMF, and the SBI are not in the user-data path.
 
-#### Diagram 3. Security Hub observation and enforcement in 5G
+#### Diagram 4. Security Hub observation and enforcement in 5G
 
 ```mermaid
 flowchart LR
@@ -203,7 +259,7 @@ flowchart LR
 
 ### 4G/LTE EPC Core network
 
-#### Diagram 4. Attach, bearers, IMS, and user traffic
+#### Diagram 5. Attach, bearers, IMS, and user traffic
 
 ```mermaid
 flowchart LR
