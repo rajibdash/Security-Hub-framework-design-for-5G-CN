@@ -88,7 +88,7 @@ in network operations/communications.
 | Access and transport | Apply 5G authentication and key-management procedures, mutual authentication where supported, protected signaling/user-plane transport, segmentation, and rate limits. Do not trust transport alone; combine **firewalls**, **IDS/IPS**, and **encryption** at boundaries. |
 | 5G core and services | Enforce least-privilege authorization between network functions, secure service-based interfaces, validate API inputs, protect credentials and keys, and isolate tenants and workloads. Use **mTLS**, **API gateway**, **WAF/API security**, **HSM**, and **service-mesh policy** where appropriate. |
 | Cloud, virtualization, and supply chain | Harden hosts and containers, restrict administrative interfaces, separate management and workload planes, maintain signed and traceable software artifacts, and verify builds and images. Use **EDR/XDR**, **container runtime security**, **SBOM/provenance**, and **configuration drift detection**. |
-| Security Hub and operations | Centralize policy decisions and auditable security events; protect the Hub as a critical control plane; use role separation, strong administrator authentication, tamper-evident logging, **SIEM**, **SOAR**, **PAM**, and **UEBA** for detection and response. |
+| Security Hub and operations | Centralize policy decisions and auditable security events; protect the Hub as a critical control plane; use role separation, strong administrator authentication, tamper-evident logging, **SIEM**, **SOAR**, **PAM**, and **UEBA** for detection and response. Use **ZTNA** for privileged and remote access to the Hub and telecom operations environment. |
 | Governance and recovery | Maintain risk assessments, asset ownership, incident response and recovery plans, access reviews, evidence of control operation, and continual improvement. Apply information protection, backup encryption, key rotation, and disaster recovery testing. |
 
 ## Core network architectures and flows
@@ -515,6 +515,10 @@ The Hub integrations above are proposal-specific and need deployment-specific th
 Every access request is evaluated using verified identity, device posture, requested resource, service purpose, and current risk. Grant only the minimum necessary scope and duration. Reassess access when posture, identity assurance, or threat context changes.
 
 The Hub should fail securely for new or elevated access when required identity or policy checks cannot be completed. Existing mission-critical sessions must follow a pre-approved, narrowly scoped degraded-access mode when defined by policy.
+
+### Zero Trust Network Access (ZTNA)
+
+ZTNA helps protect against malicious actors abusing third-party applications by providing contractors and IT users isolated, least-privilege access to approved resources from anywhere through a client or policy-enforcing router. In a 5G Core environment, use it for Security Hub and telecom operations, management, and support paths—not as a replacement for 3GPP subscriber authentication, SBI protection, or user-plane security. Pair ZTNA with PKI, MFA, PAM, segmentation, least privilege, SIEM, and audit logging for administration and support.
 
 ## Cyberphysical security for AI/ML-enabled telecom
 
