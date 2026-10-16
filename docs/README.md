@@ -520,6 +520,63 @@ The Hub should fail securely for new or elevated access when required identity o
 
 ZTNA helps protect against malicious actors abusing third-party applications by providing contractors and IT users isolated, least-privilege access to approved resources from anywhere through a client or policy-enforcing router. In a 5G Core environment, use it for Security Hub and telecom operations, management, and support paths—not as a replacement for 3GPP subscriber authentication, SBI protection, or user-plane security. Pair ZTNA with PKI, MFA, PAM, segmentation, least privilege, SIEM, and audit logging for administration and support.
 
+## ZTA layout for 5G Core Network
+
+```plantuml
+@startuml
+left to right direction
+skinparam componentStyle rectangle
+
+actor "Operator / contractor" as User
+component "ZTNA client\n(managed device)" as Client
+component "Identity and device trust\nPKI • MFA • posture / attestation" as Identity
+component "Policy Decision Point\n(PDP)" as PDP
+component "Policy Enforcement Point\n(PEP)\nZTNA gateway / admin proxy" as PEP
+component "Security Hub\nRisk • posture • audit input" as Hub
+
+package "Management plane" {
+  component "PAM / bastion" as PAM
+  component "Operations consoles\nand admin APIs" as Ops
+}
+
+package "5G Core trust boundary\nCloud / virtualization" {
+  component "AMF • SMF • PCF" as ControlNFs
+  component "AUSF • UDM / UDR • NRF" as IdentityNFs
+  component "NEF" as NEF
+  component "UPF" as UPF
+}
+
+package "RAN trust boundary" {
+  component "gNB" as RAN
+  actor "UE" as UE
+}
+
+cloud "Data network" as DN
+
+User --> Client : Admin / support request
+Client --> Identity : Verify identity and device
+Identity --> PDP : Signed claims / posture
+Hub --> PDP : Risk and audit context
+PDP --> PEP : Scoped allow / deny decision
+Client --> PEP : Protected management session
+PEP --> PAM : Enforce approved access
+PAM --> Ops : Privileged operations
+Ops ..> ControlNFs : Management interfaces
+Ops ..> IdentityNFs
+Ops ..> NEF
+
+UE --> RAN : Radio access
+RAN --> UPF : User-plane traffic
+UPF --> DN : User data
+note bottom of UPF
+  User-data path remains separate:
+  ZTA / ZTNA is not inline here.
+end note
+@enduml
+```
+
+ZTA, with ZTNA as an access implementation, governs administrative and support access to 5G Core resources using identity, device trust, risk, and least-privilege policy. It complements—but does not replace—3GPP subscriber authentication or user-plane protections, and must not be inserted inline on user-data paths.
+
 ## Cyberphysical security for AI/ML-enabled telecom
 
 Cyberphysical security protects the combined digital and physical system: sensing, computation, communication, and control that affect real-world network equipment and services. In this proposal, that includes AI-supported operational workflows, automated control loops, and fielded infrastructure.
