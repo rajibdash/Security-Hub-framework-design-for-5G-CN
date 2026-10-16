@@ -462,46 +462,35 @@ The following diagrams separate the concern areas so they remain easy to read in
 
 ```mermaid
 flowchart LR
-    UE["UE"] <-->|"Uu / radio"| RAN["gNB / NG-RAN"]
+    UE["UE"]
+    RAN["RAN / NG-RAN"]
+    AMF["AMF"]
+    SMF["SMF"]
+    UPF["UPF"]
+    DN["Data network"]
+    UDR["UDR"]
+    CNF["CNF runtime"]
 
-    subgraph CP["5G control plane"]
-        AMF["AMF"]
-        SMF["SMF"]
-        CPFunctions["AUSF / UDM / PCF / NRF / NEF"]
-        AMF <-->|"SBI"| CPFunctions
-        AMF <-->|"N11"| SMF
-    end
-
-    subgraph UP["5G user plane"]
-        UPF["UPF"]
-        DN["Data network"]
-        UPF <-->|"N6"| DN
-    end
-
-    subgraph Shared["Shared data and cloud-native infrastructure"]
-        UDR["UDR / shared data"]
-        Runtime["CNF runtime / orchestration"]
-        Slices["Shared slice resources"]
-    end
-
+    UE <-->|"Uu / radio"| RAN
+    UE -.->|"N1 / NAS"| AMF
     RAN <-->|"N2 / NGAP"| AMF
-    UE -.->|"N1 / NAS via RAN"| AMF
+    AMF <-->|"N11"| SMF
     RAN <-->|"N3 / GTP-U"| UPF
     SMF <-->|"N4 / PFCP"| UPF
-    CPFunctions <-->|"SBI / data access"| UDR
-    Runtime -.->|"isolation / supply chain"| AMF
-    Runtime -.->|"isolation / supply chain"| UPF
-    Slices -.->|"shared-resource boundary"| RAN
-    Slices -.->|"shared-resource boundary"| UPF
+    UPF <-->|"N6"| DN
+    AMF <-->|"SBI / data"| UDR
+    SMF <-->|"SBI / data"| UDR
+    CNF -.->|"isolation / supply chain"| AMF
+    CNF -.->|"isolation / supply chain"| UPF
 
-    RadioThreat["SSB jamming / spoofing\nspectrum interference"] -.-> RAN
-    SignalingThreat["NGAP / registration floods\nregistration MitM"] -.-> AMF
-    APIThreat["SBI/API abuse\nidentifier exposure"] -.-> CPFunctions
-    PFCPThreat["PFCP association abuse"] -.-> SMF
-    PFCPThreat -.-> UPF
-    UserThreat["GTP-U amplification\nuser-traffic interception"] -.-> UPF
-    SliceThreat["Inter-slice leakage\nresource contention"] -.-> Slices
-    ContainerThreat["Container escape\norchestration compromise"] -.-> Runtime
+    RadioThreat["Radio / jamming"] -.-> RAN
+    SignalThreat["Signaling / floods"] -.-> AMF
+    APIThreat["API / exposure"] -.-> UDR
+    PFCPThreat["PFCP abuse"] -.-> SMF
+    UserThreat["User-plane attack"] -.-> UPF
+    SliceThreat["Slice / contention"] -.-> RAN
+    SliceThreat -.-> UPF
+    RuntimeThreat["Runtime / supply chain"] -.-> CNF
 ```
 
 This diagram keeps each boundary distinct:
