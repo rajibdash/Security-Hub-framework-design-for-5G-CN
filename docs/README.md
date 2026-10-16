@@ -3,6 +3,23 @@
 This repository proposes a Network Security Hub for assessing and clearing devices before they access a 5G core network. Device cryptographic identification is one input to access decisions. 
 It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy.
 
+## Security technology recommendations
+
+| Layer | Recommended technologies |
+| --- | --- |
+| Device and identity | PKI, certificate lifecycle management, HSM/TPM/secure element, secure boot, remote attestation, EDR/MTD where supported |
+| Access and transport | Firewalls, microsegmentation, IDS/IPS/NDR, mutual TLS, IPsec or equivalent transport protection, rate limiting, anti-DDoS controls |
+| 5G core and services | API gateway, WAF/API security, service mesh policy, HSM-backed key management, least-privilege IAM, container/runtime security |
+| Security Hub and operations | SIEM, SOAR, PAM, UEBA/risk analytics, immutable logging/WORM storage, time synchronization, log integrity controls |
+| Governance and recovery | Backup encryption, tested recovery, signed SBOMs, supply-chain provenance, vulnerability management, configuration drift detection, security testing |
+
+### Recommended control intent
+
+- Use identity and key-management controls to establish and protect trusted device, user, workload, and API identities.
+- Apply segmentation, transport protection, detection, and rate limiting at trust boundaries to contain abuse and lateral movement.
+- Enforce least privilege and API/service policies across 5G core and Hub services.
+- Centralize monitoring and response while protecting privileged access, logs, backups, and software supply-chain evidence.
+
 ## Security objectives
 
 The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 security requirements. It applies defense in depth across the device, access network, 5G core, cloud/virtualization, management, and governance planes.
