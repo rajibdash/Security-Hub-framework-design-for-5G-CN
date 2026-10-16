@@ -7,7 +7,7 @@ It does not replace baseline subscriber authentication, authorization, or ongoin
 
 The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 security requirements. It applies defense in depth across the device, access network, 5G core, cloud/virtualization, management, and operational layers; zero-trust access; and risk-adaptive security. This is a design target, not a claim of certification or verified compliance. Operators must assess applicable editions, national requirements, deployment scope, and evidence before asserting compliance. Something that is becoming increasingly important as AI moves from experiments to mission-critical infrastructure.
 
-# Security Hub framework design for 5G CN
+## Security Hub framework design for 5G CN
 
 Investigation, research and proposal for Network Security Hub for security check and clearance via Cryptographic signature identification of device before access.
 
