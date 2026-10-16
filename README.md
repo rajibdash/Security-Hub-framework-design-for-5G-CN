@@ -32,7 +32,7 @@ in network operations/communications.
 | Security Hub and operations | Centralize policy decisions and auditable security events; protect the Hub as a critical control plane; use role separation, strong administrator authentication, tamper-resistant logs, and controlled policy changes. |
 | Governance and recovery | Maintain risk assessments, asset ownership, incident response and recovery plans, access reviews, evidence of control operation, and continual improvement. Apply information classification, retention, and privacy requirements. |
 
-### Zero-trust and adaptive security access
+## Zero-trust and adaptive security access
 
 Every access request is evaluated using verified identity, device posture, requested resource, service purpose, and current risk. Grant only the minimum necessary scope and duration. Reassess access when credentials, posture, behavior, threat intelligence, or network conditions change; revoke or step up authentication when risk exceeds policy. Decisions must be explainable and logged. No device, user, network segment, or previously approved session is implicitly trusted.
 
@@ -56,7 +56,7 @@ Prioritize essential communications under congestion, isolate faults and comprom
 
 This is a practical mapping, not a statement that the frameworks are interchangeable. Maintain a deployment-specific control register with the exact standard edition and clause/control, implementation owner, applicability rationale, evidence, review date, and identified gaps. Resolve conflicts using applicable law, regulator/operator requirements, and documented risk acceptance.
 
-## Validation and lifecycle
+## Validation and lifecycle management
 
 Before deployment, threat-model each service and trust boundary; verify __cryptographic identity__ and authorization paths; test segmentation/micro segmentation (i.e., how to combine traditional network firewalling concepts with modern microsegmentation approaches and test), failover, degraded operation, recovery, and audit trails; and assess suppliers and software components. Reassess after material architecture, threat, or standard changes. Track findings to remediation and retest, and keep compliance claims limited to controls supported by current evidence.
 
