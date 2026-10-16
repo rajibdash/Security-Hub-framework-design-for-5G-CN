@@ -49,7 +49,7 @@ The 5G architecture is split into two complementary views to keep the access/ses
 
 ### 5G SA Core network
 
-#### Access, sessions, policy, and user traffic
+#### Diagram 1. Access, sessions, policy, and user traffic
 
 ```mermaid
 flowchart LR
@@ -92,7 +92,7 @@ flowchart LR
 
 **Function names:** UE — User Equipment; AMF — Access and Mobility Management Function; SMF — Session Management Function; PCF — Policy Control Function; UPF — User Plane Function; DN — Data Network.
 
-#### Authentication, discovery, and supporting services
+#### Diagram 2. Authentication, discovery, and supporting services
 
 ```mermaid
 flowchart LR
@@ -178,7 +178,23 @@ N1/N2 session signaling configures UE and gNB resources and N3 tunnel informatio
 
 Mobility updates tunnels, and session release removes the associated resources and forwarding state. AMF, SMF, and the SBI are not in the user-data path.
 
-#### Security Hub observation and enforcement in 5G
+#### Diagram 3. Security Hub observation and enforcement in 5G
+
+```mermaid
+flowchart LR
+    Hub5["Security Hub"]
+    PCF["PCF"]
+    SMF["SMF"]
+    UPF["UPF"]
+    Telemetry["Telemetry / audit / posture"]
+    Controls["Policy and admission controls"]
+
+    Telemetry -.-> Hub5
+    Hub5 -.-> Controls
+    Controls -.-> PCF
+    Controls -.-> SMF
+    Controls -.-> UPF
+```
 
 - **Observe:** collect authorized NF/API security events, device-attestation results where supported, and user-plane anomaly/usage telemetry through operator-defined management and analytics integrations.
 - **Enforce:** feed risk decisions into policy and admission controls through supported integration points. PCF/SMF and UPF remain responsible for standard policy/session enforcement.
@@ -187,7 +203,7 @@ Mobility updates tunnels, and session release removes the associated resources a
 
 ### 4G/LTE EPC Core network
 
-#### Attach, bearers, IMS, and user traffic
+#### Diagram 4. Attach, bearers, IMS, and user traffic
 
 ```mermaid
 flowchart LR
@@ -385,7 +401,7 @@ The paper classifies exposure by the primary affected domain:
 
 The following diagrams separate the concern areas so they remain easy to read in GitHub’s renderer.
 
-#### 5G reference architecture with representative attack boundaries
+#### Diagram 5. 5G reference architecture with representative attack boundaries
 
 ```mermaid
 flowchart LR
