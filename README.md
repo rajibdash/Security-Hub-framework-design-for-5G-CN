@@ -1,10 +1,25 @@
-# Security Hub framework design for 5G core networks
+# Security Hub framework design for 5G core networks (draft) 
 
-This repository proposes a Network Security Hub for assessing and clearing devices before they access a 5G core network. Device cryptographic identification is one input to access decisions; it does not replace subscriber authentication, authorization, or ongoing security monitoring.
+This repository proposes a Network Security Hub for assessing and clearing devices before they access a 5G core network. Device cryptographic identification is one input to access decisions. 
+It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy.
 
 ## Security objectives
 
-The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 security requirements. It applies defense in depth across the device, access network, 5G core, cloud/virtualization, management, and operational layers; zero-trust access; and risk-adaptive security. This is a design target, not a claim of certification or verified compliance. Operators must assess applicable editions, national requirements, deployment scope, and evidence before asserting compliance.
+The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 security requirements. It applies defense in depth across the device, access network, 5G core, cloud/virtualization, management, and operational layers; zero-trust access; and risk-adaptive security. This is a design target, not a claim of certification or verified compliance. Operators must assess applicable editions, national requirements, deployment scope, and evidence before asserting compliance. Something that is becoming increasingly important as AI moves from experiments to mission-critical infrastructure.
+
+# Security Hub framework design for 5G CN
+
+Investigation, research and proposal for Network Security Hub for security check and clearance via Cryptographic signature identification of device before access.
+
+## Current Best Thinking
+
+To design end-to-end security architectures for public safety, mission-critical communications and telecom infrastructures (covering 4G/LTE, 5G, RAN, EPC/5GC, IMS, OSS/BSS, 
+and NTN/Non-Terrestrial Networks). The same security infrastructure will be scalable and extended for __6G security__ as it is targetting AI based network operation in all cluster 
+deployments in near future. AI based access or operation is increasing more attacking surfaces across all domains of existing network services and applications, so strong security 
+policies needed based on changes network states and AI Agents behaviour even if using hybrid models with vendor specific/operator informations as authorization. 
+Apart from that AI Security and safety is also maintained via SLM/LLMs. Also, Cyberphysical security is important as well, as agents and their operations are integrated in physical layer
+in AI-Native RAN perspective. A proper guidance with solid step forward for stronger security is needed to deploy for public safety as on-device AI Agents can be rogue at any point of time 
+in network operations/communications.
 
 ## Layered architecture and controls
 
@@ -17,13 +32,13 @@ The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 secu
 | Security Hub and operations | Centralize policy decisions and auditable security events; protect the Hub as a critical control plane; use role separation, strong administrator authentication, tamper-resistant logs, and controlled policy changes. |
 | Governance and recovery | Maintain risk assessments, asset ownership, incident response and recovery plans, access reviews, evidence of control operation, and continual improvement. Apply information classification, retention, and privacy requirements. |
 
-### Zero-trust and adaptive access
+### Zero-trust and adaptive security access
 
 Every access request is evaluated using verified identity, device posture, requested resource, service purpose, and current risk. Grant only the minimum necessary scope and duration. Reassess access when credentials, posture, behavior, threat intelligence, or network conditions change; revoke or step up authentication when risk exceeds policy. Decisions must be explainable and logged. No device, user, network segment, or previously approved session is implicitly trusted.
 
 The Hub should fail securely for new or elevated access when required identity or policy checks cannot be completed. Existing mission-critical sessions must follow a pre-approved, narrowly scoped degraded-mode policy rather than an unreviewed fail-open; every exception must be time-bounded, observable, and auditable.
 
-## TCC and mission-critical operation
+## TCC and mission-critical operation or communications
 
 For TCC deployments and other mission-critical services, include the operational threat model, service criticality, users, and safety constraints in policy and risk decisions. Preserve availability through redundant Hub instances and dependencies, geographically separated recovery where feasible, tested backups, capacity and overload protection, and monitored failover. Define and test recovery-time and recovery-point objectives with service owners.
 
@@ -43,18 +58,7 @@ This is a practical mapping, not a statement that the frameworks are interchange
 
 ## Validation and lifecycle
 
-Before deployment, threat-model each service and trust boundary; verify cryptographic identity and authorization paths; test segmentation, failover, degraded operation, recovery, and audit trails; and assess suppliers and software components. Reassess after material architecture, threat, or standard changes. Track findings to remediation and retest, and keep compliance claims limited to controls supported by current evidence.
-# Security Hub framework design for 5G CN
-Investigation, research and proposal for Network Security Hub for security check and clearance via Cryptographic signature identification of device before access.
-
-## Current Best Thinking
-To design end-to-end security architectures for public safety, mission-critical communications and telecom infrastructures (covering 4G/LTE, 5G, RAN, EPC/5GC, IMS, OSS/BSS, 
-and NTN/Non-Terrestrial Networks). The same security infrastructure will be scalable and extended for __6G security__ as it is targetting AI based network operation in all cluster 
-deployments in near future. AI based access or operation is increasing more attacking surfaces across all domains of existing network services and applications, so strong security 
-policies needed based on changes network states and AI Agents behaviour even if using hybrid models with vendor specific/operator informations as authorization. 
-Apart from that AI Security and safety is also maintained via SLM/LLMs. Also, Cyberphysical security is important as well, as agents and their operations are integrated in physical layer
-in AI-Native RAN perspective. A proper guidance with solid step for security is needed to deploy for public safety as on-device AI Agents can be rogue at any point of time in network operations.
-
+Before deployment, threat-model each service and trust boundary; verify __cryptographic identity__ and authorization paths; test segmentation/micro segmentation (i.e., how to combine traditional network firewalling concepts with modern microsegmentation approaches and test), failover, degraded operation, recovery, and audit trails; and assess suppliers and software components. Reassess after material architecture, threat, or standard changes. Track findings to remediation and retest, and keep compliance claims limited to controls supported by current evidence.
 
 ## Refrences
 Considering all security specifications and standardization aligned with international standards (e.g., 3GPP, GSMA, ETSI, NIST, ISO 27001, etc.), 
