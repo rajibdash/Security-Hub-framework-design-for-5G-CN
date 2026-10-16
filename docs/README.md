@@ -141,12 +141,12 @@ flowchart LR
 - **Hub integration:** the dotted policy input is operator-defined, **not a standardized 3GPP interface**.
 
 **Function names:** 
-UE — User Equipment 
-AMF — Access and Mobility Management Function
-SMF — Session Management Function 
-PCF — Policy Control Function 
-UPF — User Plane Function 
-DN — Data Network
+* UE — User Equipment 
+* AMF — Access and Mobility Management Function
+* SMF — Session Management Function 
+* PCF — Policy Control Function 
+* UPF — User Plane Function 
+* DN — Data Network
 
 #### Diagram 2. Authentication, discovery, and supporting services
 
@@ -606,10 +606,14 @@ The paper’s mitigation taxonomy spans identity/data protection, secure archite
 
 The survey concludes that control-plane signaling and virtualized infrastructure dominate its immediate concern, while user-plane monitoring and practical slice isolation remain under-addressed. It identifies a need for more work on AI/ML-assisted detection, dynamic adaptation, and broader validation under realistic network conditions.
 
-**Source:** S. T. Aiello, B. P. Rimal, F. P. Sheldon, and Y. Wang, “Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies,” *Journal of Cybersecurity and Privacy*.
-
 ## Refrences
 Considering all security specifications and standardization aligned with international standards (e.g., 3GPP, GSMA, ETSI, NIST, ISO 27001, etc.), 
 best practices (e.g., defense in depth, zero trust architecture, adaptive security mechanism, Cryptographic security signature, Trusted boudaries,
 hardening in multiple network elements (e.g., Minimum Baseline Security Standard (MBSS) for hardening the configuration of telecom network elements) 
 and organizational security policies.
+
+**Source:** S. T. Aiello, B. P. Rimal, F. P. Sheldon, and Y. Wang, “Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies,” *Journal of Cybersecurity and Privacy*.
+
+## Disclaimer
+* *All opinions are my own*
+  
