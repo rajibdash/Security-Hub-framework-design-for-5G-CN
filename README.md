@@ -298,6 +298,49 @@ Every access request is evaluated using verified identity, device posture, reque
 
 The Hub should fail securely for new or elevated access when required identity or policy checks cannot be completed. Existing mission-critical sessions must follow a pre-approved, narrowly scoped degraded-mode policy rather than an unreviewed fail-open; every exception must be time-bounded, observable, and auditable.
 
+## Cyberphysical security for AI/ML-enabled telecom
+
+Cyberphysical security protects the combined digital and physical system: sensing, computation, communication, and control that affect real-world network equipment and services. In this proposal, that includes 4G/EPC and 5G/5GC functions, RAN and radio equipment, cloud and edge platforms, OSS/BSS and management systems, and AI/ML-enabled operations. Model recommendations and autonomous agents can change configurations, allocate resources, or influence radio and service behavior; their permissions and effects therefore need safety and security controls comparable to those for human operators.
+
+### What is needed
+
+- **Governance and accountability:** maintain an inventory of cyberphysical assets, owners, dependencies, safety and service criticality, and approved operating limits. Define who may approve, deploy, override, and roll back models, policies, and agent actions; retain reviewable change and decision records.
+- **Secure architecture and boundaries:** map control, management, user, and safety-relevant paths across UE, RAN, core, edge/cloud, and supplier systems. Segment these domains, minimize exposed interfaces, and constrain the impact of compromised components or tenants.
+- **Identity and trust:** use unique, lifecycle-managed identities for devices, network functions, workloads, models, agents, and operators. Authenticate and authorize every interaction with least privilege and purpose-bound access; verify software/model provenance and use secure boot, workload attestation, or configuration verification where supported.
+- **Telemetry and observability:** correlate authorized network, system, radio, physical-condition, model, and agent-action telemetry with reliable time and asset context. Protect logs against tampering, minimize sensitive data, and monitor both technical indicators and safety/service constraints.
+- **Safety, resilience, and response:** define safe operating envelopes, human oversight and emergency stop/override paths, bounded actions, and pre-approved fallback behavior. Prepare coordinated cyber and operational incident response, isolation, restoration, and evidence-preservation procedures; exercise them with network and safety owners.
+
+### Main challenges
+
+- **AI/ML Ops and autonomy:** models can drift, be poisoned, or behave unexpectedly under changing conditions. Automated pipelines and agents increase the speed, scale, and reach of changes, while opaque decisions and tool access can make accountability and rollback harder.
+- **Mixed vendors and legacy systems:** equipment, interfaces, update practices, assurance evidence, and telemetry vary across suppliers and generations. Some fielded devices have limited cryptographic, monitoring, or remote-update capability.
+- **Physical-layer dependencies:** radio propagation, spectrum conditions, antennas, synchronization, power, backhaul, and site access affect service behavior. Physical faults and environmental changes can resemble attacks, and cyber controls cannot eliminate all physical risks.
+- **Mission-critical consequences:** outages or unsafe changes can affect emergency communications and public safety. Availability and rapid recovery must be balanced with authentication, containment, privacy, and operator oversight.
+- **Operational complexity:** distributed edge sites, shared infrastructure, real-time constraints, data quality, and dependence on identity, time, telemetry, and model services complicate consistent policy enforcement and recovery.
+
+### Framework design
+
+Use layered controls and defense in depth from physical sites and radio access through transport, core, edge/cloud, AI/ML pipelines, management, and operations. Apply zero trust to users, devices, workloads, network functions, models, and agents; continuously evaluate identity, posture, context, and requested action rather than relying on network location or prior approval.
+
+Constrain automation with narrowly scoped, time-limited permissions, action allowlists and rate limits, policy checks, independent safety constraints, and human approval for high-impact changes. Separate model development, validation, release, and production execution; protect training and inference data and record model versions, provenance, decisions, and resulting actions. Verify artifacts, configurations, and platform integrity through signatures, secure boot, or attestation where technically supported, and document assurance gaps where verification is unavailable.
+
+Continuously monitor system and physical-layer indicators, compare observed behavior with approved baselines and safety limits, and investigate anomalies using correlated evidence. Prepare tested safe fallback modes—such as reverting to a known-good configuration, limiting automation, or requiring human control—without creating unreviewed fail-open behavior. Isolate affected components, preserve essential communications under pre-approved policy, restore known-good software and configurations, and verify service and safety conditions before resuming normal automation.
+
+### High-level attack and failure categories
+
+The following categories support threat modeling and defensive planning; they are not an exhaustive list or operational instructions.
+
+| Category | Examples and potential effects |
+| --- | --- |
+| Radio and physical-layer interference | Jamming or harmful interference, spoofed or manipulated signals, positioning/timing deception, and exploitation of weak or misconfigured radio parameters can disrupt access, degrade quality, or mislead location and synchronization-dependent functions. |
+| Physical infrastructure and environment | Unauthorized site or equipment access, tampering with antennas/cabling, power or cooling disruption, environmental damage, and compromise of exposed edge equipment can impair availability or undermine trusted measurements. |
+| RAN, transport, and control signaling | Malformed or abusive signaling, protocol or configuration weaknesses, routing/backhaul disruption, and manipulation of control-plane information can cause service degradation, unauthorized state changes, or loss of connectivity. |
+| Sensors, telemetry, and data integrity | Forged, replayed, missing, delayed, or biased measurements and logs can conceal faults, trigger incorrect controls, or contaminate operational and training data. |
+| AI/ML pipeline and model | Training-data poisoning, model tampering or substitution, adversarial inputs, extraction or leakage, drift, and compromised dependencies can produce unsafe or misleading predictions and decisions. |
+| Agents, APIs, and automation | Compromised agent identities, excessive tool permissions, prompt or context manipulation, unauthorized API actions, and unsafe feedback loops can turn a limited compromise into rapid configuration or resource changes. |
+| Identity, software, and supply chain | Stolen credentials, weak key lifecycle, compromised updates or build systems, counterfeit or altered components, and unverified model/software provenance can undermine trust across vendors and domains. |
+| Availability, safety, and recovery | Denial of service, cascading failures, resource exhaustion, destructive changes, and attacks on backup, failover, or recovery dependencies can interrupt mission-critical service or prevent safe restoration. |
+
 ## TCC and mission-critical operation or communications
 
 For TCC deployments and other mission-critical services, include the operational threat model, service criticality, users, and safety constraints in policy and risk decisions. Preserve availability through redundant Hub instances and dependencies, geographically separated recovery where feasible, tested backups, capacity and overload protection, and monitored failover. Define and test recovery-time and recovery-point objectives with service owners.
