@@ -257,6 +257,25 @@ flowchart LR
 - **Protect interfaces:** protect SBI with authenticated, authorized service access, TLS and applicable OAuth 2.0 controls. Protect N2/N3/N4 transport according to trust boundaries, restrict exposure, and log policy decisions.
 - **Minimize sensitive data:** do not export subscriber keys or raw authentication vectors to the Hub; minimize identity and traffic metadata.
 
+##### 5GC function coverage table
+
+| Function | Where it appears | Notes |
+| --- | --- | --- |
+| AMF | Diagram 1, Diagram 2, Diagram 3, text | Primary access and mobility control function. |
+| SMF | Diagram 1, Diagram 2, Diagram 3, text | Primary session management function. |
+| SMSF | Diagram 3, text | Added in the expanded supporting-services view. |
+| AUSF | Diagram 2, Diagram 3, text | Authentication support. |
+| UDM | Diagram 2, Diagram 3, text | Subscriber data and auth support. |
+| UDR | Diagram 2, Diagram 3, text | Shared data repository. |
+| NRF | Diagram 2, Diagram 3, text | NF discovery. |
+| NEF | Diagram 2, Diagram 3, text | Controlled exposure. |
+| NSSF | Diagram 2, Diagram 3, text | Slice selection. |
+| PCF | Diagram 1, Diagram 2, Diagram 3, text | Policy control. |
+| CHF | Diagram 2, Diagram 3, text | Charging. |
+| AF | Diagram 2, Diagram 3, text | Application function. |
+| 5G-EIR-BE | Diagram 3, text | Equipment identity register back-end. |
+| 5G-EIR-FE | Diagram 3, text | Equipment identity register front-end. |
+
 ### 4G/LTE EPC Core network
 
 #### Diagram 5. Attach, bearers, IMS, and user traffic
