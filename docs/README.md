@@ -422,6 +422,84 @@ Handover/path-switch procedures update tunnels, and detach/PDN disconnection rel
 - **Protect interfaces:** filter and rate-limit Diameter/GTP at trust boundaries, secure transport and administrative access, segment control/user/IMS domains, and protect subscriber identifiers and keys.
 - **Protect applications:** LTE radio user-plane protection is not equivalent to end-to-end application protection; apply appropriate transport/application security beyond the radio link.
 
+### EN-DC connectivity (5G NSA with EPC)
+
+**E-UTRA–NR Dual Connectivity (EN-DC)** is a 5G non-standalone (NSA) arrangement in which an LTE eNB is the master node (MN/MeNB) and an NR en-gNB is the secondary node (SN/SgNB). The UE remains anchored to the EPC: its control-plane connection reaches the MME through the eNB over S1-MME. EN-DC is dual connectivity, not 5GC/SA registration and not simply an LTE-to-NR handover.
+
+The baseline is EPS attach and EPS-AKA using the MME and HSS. Adding an NR secondary leg does not itself introduce AUSF/AMF, SUCI, 5G-AKA, or 5G-SA security guarantees. NGEN-DC and NE-DC are distinct dual-connectivity arrangements involving 5GC and are outside this EPC-anchored diagram.
+
+#### EN-DC situation and bearer-dependent paths
+
+- **LTE-only attachment:** the UE initially attaches through LTE; EPS authentication, EPC control, and LTE user-plane connectivity operate without an NR secondary node.
+- **NR secondary addition:** when UE capability, NR coverage, admission policy, and the applicable security-context checks permit, the network adds or configures an en-gNB secondary node over X2. The LTE eNB remains the master and EPC control anchor.
+- **Concurrent LTE/NR data:** configured master-cell-group (MCG), secondary-cell-group (SCG), or split bearers can use LTE, NR, or both radio legs. The user-plane route depends on bearer configuration: traffic may pass through the master over X2-U, or an NR bearer may use an en-gNB S1-U connection to the SGW where configured. The diagram shows alternatives, not simultaneously active paths in every deployment.
+- **Modification, release, or NR coverage loss:** the network may change or release the NR secondary leg. Service can continue on LTE if LTE coverage, capacity, bearer configuration, and operator policy permit it. Loss of the LTE master/anchor is not automatically survivable by NR.
+- Deployments commonly called **options 3, 3a, and 3x** differ in user-plane split/forwarding and S1-U termination. Select paths per the deployed profile and bearer; do not infer that every option uses every route shown.
+
+#### Diagram EN-DC. EPC-anchored dual connectivity
+
+```mermaid
+flowchart LR
+    UEENDC["UE"]
+    MNENDC["LTE eNB\nMaster node (MN/MeNB)"]
+    SNENDC["NR en-gNB\nSecondary node (SN/SgNB)"]
+    MMEENDC["MME"]
+    HSSENDC["HSS"]
+    SGWENDC["SGW"]
+    PGWENDC["PGW / PCEF"]
+    PCRFENDC["PCRF"]
+    MCSVCENDC["MC services network\nMCPTT / MCVideo / MCData / dispatcher"]
+    HUBENDC["Proposed Security Hub\nTelemetry / risk"]
+
+    UEENDC <-->|"LTE-Uu"| MNENDC
+    UEENDC <-->|"NR-Uu (when configured)"| SNENDC
+    MNENDC <-->|"X2-C / X2AP"| SNENDC
+    MNENDC <-->|"X2-U / GTP-U (bearer-dependent)"| SNENDC
+    MNENDC <-->|"S1-MME / S1AP"| MMEENDC
+    MMEENDC <-->|"S6a / Diameter"| HSSENDC
+    MMEENDC <-->|"S11 / GTPv2-C"| SGWENDC
+    MNENDC <-->|"S1-U / GTP-U"| SGWENDC
+    SNENDC <-->|"Optional S1-U / GTP-U for configured bearer"| SGWENDC
+    SGWENDC <-->|"S5 / GTP-C and GTP-U"| PGWENDC
+    PCRFENDC <-->|"Gx / Diameter policy"| PGWENDC
+    PGWENDC <-->|"SGi / IP"| MCSVCENDC
+    MNENDC -.->|"Operator management telemetry"| HUBENDC
+    SNENDC -.->|"Operator management telemetry"| HUBENDC
+    HUBENDC -.->|"Operator-defined risk/policy input"| PCRFENDC
+```
+
+Solid links are standardized interfaces; dotted Hub links are illustrative, operator-defined integrations using supported management or policy interfaces. X2-U and the secondary-node S1-U route are bearer-dependent; the diagram is illustrative, not a message sequence or a claim that all routes are active. The Security Hub is not in the user-data path and is not an inline X2/S1 intermediary. EN-DC has no en-gNB S1-MME, N2, or N3 connection in this EPC architecture.
+
+#### Mission-critical communication security
+
+**Yes.** Add an application/service security layer for mission-critical communications (MCX), because EPS access security and radio-link protection do not provide end-to-end service protection. Treat this as a layered, threat-model-based recommendation; it is not a claim that every control or product below is mandated by 3GPP. EN-DC adds LTE-anchor, X2, and dual-RAN trust boundaries. Radio, transport, and application encryption have distinct endpoints and termination points: hop-by-hop TLS or network protection is not automatically end-to-end encryption (E2EE).
+
+EN-DC security context and key derivation are EPS-based under TS 33.401. Do not assume user-plane integrity is universally absent or universally active: support and activation depend on the applicable release, UE/network capabilities, bearer, and PDCP termination. Verify deployed behavior and retain appropriate application-layer protection. Never expose subscriber or RAN keys to the Hub.
+
+| Threat or gap | Additional controls | Placement | Validation and evidence |
+| --- | --- | --- | --- |
+| SIM/device identity is not MC service identity or authorization | Authenticate MC service users; authorize roles, groups, and service actions separately from EPS subscriber authentication. PKI or attestation may supplement EPS authentication, not act as generic enterprise NAC on public radio access. | MC service clients, identity services, MC server | Test role/group boundaries, join/leave, lost-device revocation, and audit records. |
+| Signaling, media, or data exposed beyond radio protection | Apply TS 33.180-aligned protection and E2EE where supported and required; document actual endpoints and trusted MC server, interworking, and recording termination. TLS protects only to its termination point. | MC client-to-service and inter-MC interfaces | Verify negotiated mechanisms, endpoint identities, termination exceptions, and downgrade behavior. |
+| Group key compromise, stale membership, or unavailable KMS | Govern key issuance, rotation/rekey, revocation, and recovery; protect critical server keys with HSM-backed storage and UE keys with platform-supported protected storage. Do not assume every UE or NF must have an HSM. | MC group/key management, KMS, server and UE storage | Exercise rekey under load, revoked-member exclusion, recovery, and KMS outage. |
+| X2/S1/backhaul exposure and signaling abuse | Protect transport per trust boundary and security profile; authenticate peers, segment domains, apply telecom-aware filtering for GTP and SCTP signaling (EN-DC uses S1AP/X2AP, not NGAP), and deploy IDS/NDR. | RAN, X2, S1, backhaul, EPC boundaries | Review peer authentication, rules, captures/configuration, and detection tests. |
+| Privileged management compromise | Isolate management networks; require PAM, MFA, least privilege, and audited time-bounded administration. | Hub, RAN, EPC, MC, KMS management | Test privileged-access workflows, session records, and emergency access review. |
+| Uncorrelated incidents or unsafe automation | Correlate LTE, NR, EPC, MC, and Hub events in SIEM without exporting keys or plaintext subscriber content. Bound SOAR actions; require human approval for service-impacting changes. | Operator monitoring and response plane | Test event provenance, stale/missing telemetry alerts, playbook limits, and approvals. |
+| Denial of service or loss of emergency priority | Apply overload/DDoS controls and policy-appropriate QoS, admission, and pre-emption for authorized MC service. QoS is not encryption; APN separation alone is not full isolation. Ordinary Internet service or VoLTE is not automatically MCX-assured. | RAN, transport, EPC, MC service edge | Measure congestion behavior and verify authorized priority without bypassing authorization. |
+
+#### Availability and acceptance
+
+Assess failures of the LTE anchor, NR leg, backhaul, EPC, MC server, identity/KMS, and Hub independently. Provide redundant services and diverse failure domains where feasible; EN-DC itself is not independent redundancy. Define and test latency, jitter, loss, and call-setup budgets under peak load and failover, including security overhead, group rekey, revoked-member exclusion, mobility, NR release, downgrade detection, and missing or stale telemetry.
+
+Pre-approve narrowly scoped, time-limited degraded operation and audited break-glass procedures. Do not fail open to unrestricted new or elevated access, silently downgrade encryption, or tear down an ongoing critical call solely because the Hub is unreachable. Offline/direct mode or LMR interworking is available only when separately supported, engineered, and tested; it is not an automatic EN-DC feature.
+
+#### Standards references for EN-DC and MC security
+
+Use the edition applicable to the deployment; the linked editions are references, not a mandated profile or a claim of formal compliance.
+
+- [3GPP TS 37.340, ETSI TS 137 340 V18.7.0 (Release 18)](https://www.etsi.org/deliver/etsi_ts/137300_137399/137340/18.07.00_60/ts_137340v180700p.pdf), especially clauses 4.1.2 and 4.3.2: dual-connectivity architecture and bearer-dependent user-plane paths.
+- [3GPP TS 33.401, ETSI TS 133 401 V19.2.0 (Release 19)](https://www.etsi.org/deliver/etsi_ts/133400_133499/133401/19.02.00_60/ts_133401v190200p.pdf): EPS security, EN-DC security context, and user-plane integrity provisions.
+- [3GPP TS 33.180, ETSI TS 133 180 V15.6.0 (Release 15)](https://www.etsi.org/deliver/etsi_ts/133100_133199/133180/15.06.00_60/ts_133180v150600p.pdf) ([3GPP specification record](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3127)): security of mission-critical services. Verify mechanisms, endpoints, and edition for the deployed MC service.
+
 ### Architecture references and scope
 
 For procedure and security detail, use the applicable releases of:
