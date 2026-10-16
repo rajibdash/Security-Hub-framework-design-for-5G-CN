@@ -363,6 +363,112 @@ This is a practical mapping, not a statement that the frameworks are interchange
 
 Before deployment, threat-model each service and trust boundary; verify __cryptographic identity__ and authorization paths; test segmentation/micro segmentation (i.e., how to combine traditional network firewalling concepts with modern microsegmentation approaches and test), failover, degraded operation, recovery, and audit trails; and assess suppliers and software components. Reassess after material architecture, threat, or standard changes. Track findings to remediation and retest, and keep compliance claims limited to controls supported by current evidence.
 
+## 5G control- and user-plane vulnerability review
+
+This section consolidates the attached survey, *Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies*, as an additional threat-modeling reference for the proposed Security Hub. It complements the architecture and controls above; it does not replace 3GPP specifications, deployment-specific threat modeling, or validation of individual findings.
+
+### Scope, contribution, and analytical position
+
+The paper is a vulnerability-prioritized survey of 5G Standalone (SA) control-plane, user-plane, and cross-plane weaknesses. Its contribution is to map reported threats to 5G network functions and interfaces, distinguish legacy issues from risks amplified or introduced by service-based and virtualized architecture, compare standards coverage with deployment practice, and connect threat classes to mitigations. This architecture- and evidence-oriented framing complements work focused separately on slicing, 5G-AKA, container supply chains, or intrusion-detection algorithms; it is not an exhaustive inventory of all 5G threats or a compliance assessment.
+
+### Review protocol and architecture map
+
+The authors describe a PRISMA-aligned literature review covering 2020–2025. They searched IEEE Xplore, ACM Digital Library, SpringerLink, Google Scholar, NVD/CVE records, GSMA material, 3GPP security specifications/advisories, and selected conference and vendor research. Inclusion emphasized 5G architectural relevance, especially SA and plane/interface separation, and either implementation evidence or a clearly described exploitation path. General wireless studies without 5G-specific relevance, duplicate findings, and theoretical claims without an exploitation method were excluded. Reported validation spans analysis, testbeds, and commercial-network observations; evidence strength should therefore be checked per finding rather than assumed uniform.
+
+The paper classifies exposure by the primary affected domain:
+
+- **Control plane:** UE/gNB signaling and N1/N2, AMF/SMF/AUSF/UDM/PCF, service-based interfaces (SBI), and SMF–UPF session control over N4/PFCP.
+- **User plane:** UPF forwarding, GTP-U tunnels such as N3/N9, and traffic crossing slice boundaries.
+- **Cross-plane and shared infrastructure:** slice isolation, shared-resource contention and side channels, common data repositories, virtualization/orchestration, and radio/spectrum conditions that affect both signaling and data services.
+
+The following Mermaid view recreates the paper’s reference-architecture relationships and places representative attack classes at their affected boundaries. It is a logical threat map, not a complete interface inventory or a message sequence.
+
+```mermaid
+flowchart LR
+    UE["UE"] <-->|"Uu / radio"| RAN["gNB / NG-RAN"]
+
+    subgraph CP["5G control plane"]
+        AMF["AMF"]
+        SMF["SMF"]
+        CPFunctions["AUSF / UDM / PCF / NRF / NEF"]
+        AMF <-->|"SBI"| CPFunctions
+        AMF <-->|"N11"| SMF
+    end
+
+    subgraph UP["5G user plane"]
+        UPF["UPF"]
+        DN["Data network"]
+        UPF <-->|"N6"| DN
+    end
+
+    subgraph Shared["Shared data and cloud-native infrastructure"]
+        UDR["UDR / shared data"]
+        Runtime["CNF runtime / orchestration"]
+        Slices["Shared slice resources"]
+    end
+
+    RAN <-->|"N2 / NGAP"| AMF
+    UE -.->|"N1 / NAS via RAN"| AMF
+    RAN <-->|"N3 / GTP-U"| UPF
+    SMF <-->|"N4 / PFCP"| UPF
+    CPFunctions <-->|"SBI / data access"| UDR
+    Runtime -.->|"isolation / supply chain"| AMF
+    Runtime -.->|"isolation / supply chain"| UPF
+    Slices -.->|"shared-resource boundary"| RAN
+    Slices -.->|"shared-resource boundary"| UPF
+
+    RadioThreat["SSB jamming / spoofing;<br/>spectrum interference"] -.-> RAN
+    SignalingThreat["NGAP / registration floods;<br/>registration MitM"] -.-> AMF
+    APIThreat["SBI/API abuse;<br/>identifier exposure"] -.-> CPFunctions
+    PFCPThreat["PFCP association abuse"] -.-> SMF
+    PFCPThreat -.-> UPF
+    UserThreat["GTP-U amplification /<br/>user-traffic interception"] -.-> UPF
+    SliceThreat["Inter-slice leakage /<br/>resource contention"] -.-> Slices
+    ContainerThreat["Container escape /<br/>orchestration compromise"] -.-> Runtime
+```
+
+### Vulnerability classes and defensive priorities
+
+| Area | Vulnerability patterns highlighted in the survey | Security Hub and operator focus |
+| --- | --- | --- |
+| Container and orchestration security | Untrusted or altered images, supply-chain compromise, excessive container privileges, runtime escapes, and exposed orchestration credentials can break workload isolation and expose network functions or hosts. | Verify image provenance and signatures; scan and patch images/runtimes; enforce least privilege, hardened orchestration RBAC, workload isolation, secrets protection, and runtime monitoring. Treat the host and cluster as part of the 5GC trust boundary. |
+| Control-plane denial of service | NGAP signaling floods and registration/paging storms can consume AMF/UDM capacity; signaling may be costly to process even when rejected. | Apply signaling validation, admission controls, rate limits, overload protection, capacity monitoring, and tested recovery. Correlate N2, registration, and NF telemetry without making the Hub an inline dependency. |
+| User-plane denial of service and visibility | GTP-U echo amplification can turn a compromised network element into a traffic amplifier; limited internal user-plane visibility can delay detection of flooding or anomalous forwarding. | Filter and rate-limit at user-plane boundaries, constrain spoofed traffic, monitor UPF counters/flows and N3/N9 behavior, and test DDoS handling while preserving essential traffic. |
+| PFCP / N4 | Association flooding or weak peer/node validation can exhaust SMF state or enable unauthorized association and forwarding-rule changes, bridging control decisions to user-plane impact. | Authenticate and authorize SMF–UPF peers, protect N4 transport, validate node identity and state transitions, rate-limit requests, and alert on association and rule changes. Verify safeguards against the deployed release and implementation. |
+| MitM and access paths | The survey discusses constrained exposure during initial registration before security activation, radio-access impersonation scenarios, and compromised untrusted non-3GPP access toward N3IWF. | Authenticate network/access endpoints using applicable 3GPP mechanisms; minimize pre-security exposure and establish security promptly; require protected, authenticated non-3GPP tunnels; monitor access transitions and anomalous radio/access behavior. Practicality depends on attacker proximity, equipment, configuration, and protocol state. |
+| Synchronization, jamming, and spoofing | SSB interference/jamming can disrupt synchronization and availability; spoofed or manipulated signals and physical tampering can mislead devices or impair access. | Monitor radio conditions and synchronization anomalies, secure and inspect sites/equipment, plan resilient coverage and service fallback, and coordinate radio-layer response. Cryptographic core controls alone cannot prevent RF interference. |
+| Spectrum slicing and isolation | Unauthorized spectrum use or inter-slice interference can degrade slice QoS; logical slices sharing RAN, backhaul, or compute may leak information through contention or side channels. | Enforce slice-specific identity, authorization, resource quotas, and isolation; monitor cross-slice performance and interference; assess shared hardware and side channels. Guard bands and power/resource controls trade spectral efficiency and capacity against isolation. |
+| Control-plane APIs and identity | Weak SBI/API authorization or input handling can expose NF services and common data. Control-plane identifier exposure (for example, IMEI/PEI or 5G-GUTI) can enable tracking or privacy harm. | Authenticate and authorize NF/service access, restrict exposure through NEF, validate inputs, rate-limit APIs, protect data in transit and at rest, and minimize/limit identifier access and retention. |
+| AKA and software-defined networking | The paper discusses literature claims about replay/session-confusion or integrity assumptions in AKA and notes software-defined control as an expanded programmable attack surface. It does not establish a single universal AKA defect or separately score SDN as a class. | Use standards-conformant AKA and key handling; review exact release, implementation, and threat assumptions before changing protocol choices. Do not create a proprietary AKA. Authenticate and authorize SDN controllers and APIs, isolate management/control channels, and audit policy changes. Validate proposed lightweight schemes formally and operationally before adoption. |
+
+The mapping is useful for Security Hub telemetry and risk correlation: associate an alert with its NF, interface, plane, slice, asset owner, and evidence confidence. Keep enforcement at the relevant control points (for example, AMF/SMF/UPF, infrastructure policy, or operator policy systems); the Hub supplies risk context and auditable recommendations rather than silently becoming an undocumented N2, N4, or user-data intermediary.
+
+### Criticality scoring and risk prioritization
+
+The paper describes a semi-quantitative score combining exploit probability, impact, real-world likelihood, and CVSS-derived severity, with inputs normalized to a 0–1 scale. Its narrative formula and worked example do not fully specify a reproducible calculation. The paper also gives thresholds of critical at `R ≥ 0.7`, high at `0.5 ≤ R < 0.69`, medium at `0.3 ≤ R < 0.49`, and low below `0.3`; these ranges leave boundary gaps, and reported labels do not always match the stated thresholds (for example, a GTP-U score of 0.72 is labeled high in one table). Container risk is also classified differently across tables. Accordingly, treat its scores and labels as the authors’ screening judgments, not comparable or deployment-validated risk measurements.
+
+The survey’s overall prioritization is still useful qualitatively:
+
+1. **Urgent assessment:** control-plane signaling/registration floods and container-runtime or orchestration compromise, because they can affect core availability or cross NF isolation.
+2. **High-impact follow-up:** PFCP association abuse, GTP-U amplification and user-plane interception, access-path MitM, AKA implementation assumptions, and inter-slice interference/isolation.
+3. **Context-dependent monitoring:** SSB jamming/spoofing and control-plane identifier exposure, whose impact depends on radio conditions, exposure, and service context.
+
+Operators should independently score each threat using local exposure, exploit evidence, service/safety impact, existing controls, and recovery capability. Priorities must reflect actual architecture, affected releases, network exposure, and mission-critical requirements rather than directly importing survey scores.
+
+### Mitigation synthesis and implications for the Security Hub
+
+The paper’s mitigation taxonomy spans identity/data protection, secure architecture, continuous monitoring and threat intelligence, personnel awareness, governance and collaboration, supply-chain control, and foundational cyber hygiene. For this Hub design, the immediately actionable synthesis is:
+
+- Give first attention to NF signaling overload protections, container/runtime isolation and provenance, authenticated N4/PFCP peers, and user-plane DDoS visibility.
+- Harden SBI and exposed APIs with NF identity, least-privilege authorization, input validation, rate limits, and auditable policy changes; protect subscriber data and identifiers through minimization.
+- Continuously correlate control-plane events, UPF telemetry, slice/resource behavior, software inventory, and infrastructure findings, while preserving privacy and separating operational control from monitoring.
+- Test mitigations for performance and availability effects—including processing, latency, resource use, and guard-band costs—and define safe fallback behavior for mission-critical services.
+- Track each finding to a specific asset/interface, evidence source, control owner, remediation, and retest. Distinguish a standards gap from a deployment/configuration gap; standards coverage does not prove that a control is enabled or effective.
+
+The survey concludes that control-plane signaling and virtualized infrastructure dominate its immediate concern, while user-plane monitoring and practical slice isolation remain under-addressed. It identifies deployment lag between standards and operational practice and expects radio/spectrum and shared-resource concerns to persist into 6G. Future work highlighted includes low-latency automated detection and response for N2/N4 floods, continuous zero-trust isolation within slices, and integration of physical-layer security. For the Security Hub, automation should be bounded, explainable, tested, and subject to operator oversight where actions could affect availability or safety.
+
+**Source:** S. T. Aiello, B. P. Rimal, F. T. Sheldon, and Y. Wang, “Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies,” *Journal of Cybersecurity and Privacy*, vol. 6, no. 1, article 37, 2026. [doi:10.3390/jcp6010037](https://doi.org/10.3390/jcp6010037). The included source file is [`Security Vulnerabilities in 5G Control and User Planes.pdf`](Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf).
+
 ## Refrences
 Considering all security specifications and standardization aligned with international standards (e.g., 3GPP, GSMA, ETSI, NIST, ISO 27001, etc.), 
 best practices (e.g., defense in depth, zero trust architecture, adaptive security mechanism, Cryptographic security signature, Trusted boudaries,
