@@ -394,7 +394,7 @@ MME/eNodeB establish the radio and S1 bearer resources, and S11 bearer updates c
 
 PCRF supplies policy and charging-control rules over **Gx / Diameter** to the PCEF in PGW. When authorized QoS needs a dedicated bearer, PGW initiates bearer creation along this control path:
 
-**PGW → S5 → SGW → S11 → MME → S1-MME → eNodeB**, with NAS bearer signaling to UE.
+**PGW → S5/S8 → SGW → S10/S11 → MME → S1-MME → eNodeB**, with NAS bearer signaling to UE.
 
 ##### IMS voice and multimedia
 
