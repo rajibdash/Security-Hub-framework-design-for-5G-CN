@@ -53,22 +53,13 @@ The 5G architecture is split into two complementary views to keep the access/ses
 
 ```mermaid
 flowchart LR
-    subgraph Access5G["Device and NG-RAN"]
-        UE5["UE\nDevice"]
-        gNB["gNB\n5G base station"]
-    end
-
-    subgraph Control5G["5GC control plane"]
-        AMF["AMF\nAccess and mobility"]
-        SMF["SMF\nSessions"]
-        PCF["PCF\nPolicy"]
-    end
-
-    subgraph User5G["User plane and services"]
-        UPF["UPF\nPacket forwarding"]
-        DN5["DN\nInternet / enterprise / IMS"]
-    end
-
+    UE5["UE\nDevice"]
+    gNB["gNB\n5G base station"]
+    AMF["AMF\nAccess and mobility"]
+    SMF["SMF\nSessions"]
+    PCF["PCF\nPolicy"]
+    UPF["UPF\nPacket forwarding"]
+    DN5["DN\nInternet / enterprise / IMS"]
     Hub5["Proposed Security Hub\nPosture / risk / audit"]
 
     UE5 <-->|"Uu: radio"| gNB
@@ -96,40 +87,29 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    subgraph Consumers5G["Core functions from the access/session view"]
-        AMFs["AMF"]
-        SMFs["SMF"]
-        PCFs["PCF"]
-    end
+    AMF["AMF"]
+    SMF["SMF"]
+    PCF["PCF"]
+    AUSF["AUSF\nAuthentication"]
+    UDM["UDM\nSubscriber data"]
+    UDR["UDR\nData repository"]
+    NRF["NRF\nNF discovery"]
+    NSSF["NSSF\nSlice selection"]
+    CHF["CHF\nCharging"]
+    AF5["AF\nApplication"]
+    NEF["NEF\nControlled exposure"]
 
-    subgraph Identity5G["Authentication and subscriber data"]
-        AUSF["AUSF\nAuthentication"]
-        UDM["UDM\nSubscriber data"]
-        UDR["UDR\nData repository"]
-    end
-
-    subgraph Support5G["Discovery, slicing, and charging"]
-        NRF["NRF\nNF discovery"]
-        NSSF["NSSF\nSlice selection"]
-        CHF["CHF\nCharging"]
-    end
-
-    subgraph Exposure5G["Application exposure"]
-        AF5["AF\nApplication"]
-        NEF["NEF\nControlled exposure"]
-    end
-
-    AMFs <-->|"N12: authentication"| AUSF
+    AMF <-->|"N12: authentication"| AUSF
     AUSF <-->|"N13: auth support"| UDM
     UDM <-->|"N35: data access"| UDR
-    AMFs <-->|"N8: subscription"| UDM
-    SMFs <-->|"N10: session data"| UDM
-    PCFs <-->|"N36: policy data"| UDR
+    AMF <-->|"N8: subscription"| UDM
+    SMF <-->|"N10: session data"| UDM
+    PCF <-->|"N36: policy data"| UDR
     NEF <-->|"N37: data access"| UDR
-    AMFs <-->|"N22: slice selection"| NSSF
-    AMFs <-->|"Nnrf: discovery"| NRF
-    SMFs <-->|"Nchf: charging"| CHF
-    AF5 <-->|"N5: trusted AF policy"| PCFs
+    AMF <-->|"N22: slice selection"| NSSF
+    AMF <-->|"Nnrf: discovery"| NRF
+    SMF <-->|"Nchf: charging"| CHF
+    AF5 <-->|"N5: trusted AF policy"| PCF
     AF5 <-->|"Authorized exposure"| NEF
 ```
 
@@ -161,21 +141,20 @@ These functions are valid parts of the 5G core ecosystem and may be relevant in 
 
 ```mermaid
 flowchart LR
-    subgraph AccessSupport["5G core support functions"]
-        AMF["AMF\nAccess and mobility"]
-        SMF["SMF\nSessions"]
-        SMSF["SMSF\nSMS session support"]
-        AUSF["AUSF\nAuthentication"]
-        UDM["UDM\nSubscriber data"]
-        UDR["UDR\nData repository"]
-        NRF["NRF\nNF discovery"]
-        NEF["NEF\nControlled exposure"]
-        NSSF["NSSF\nSlice selection"]
-        PCF["PCF\nPolicy"]
-        CHF["CHF\nCharging"]
-        EIRBE["5G-EIR-BE\nBackend"]
-        EIRFE["5G-EIR-FE\nFrontend"]
-    end
+    AMF["AMF\nAccess and mobility"]
+    SMF["SMF\nSessions"]
+    SMSF["SMSF\nSMS session support"]
+    AUSF["AUSF\nAuthentication"]
+    UDM["UDM\nSubscriber data"]
+    UDR["UDR\nData repository"]
+    NRF["NRF\nNF discovery"]
+    NEF["NEF\nControlled exposure"]
+    NSSF["NSSF\nSlice selection"]
+    PCF["PCF\nPolicy"]
+    CHF["CHF\nCharging"]
+    EIRBE["5G-EIR-BE\nBackend"]
+    EIRFE["5G-EIR-FE\nFrontend"]
+    AF5["AF\nApplication"]
 
     AMF <-->|"N12"| AUSF
     AUSF <-->|"N13"| UDM
@@ -187,7 +166,7 @@ flowchart LR
     SMF <-->|"Nchf"| CHF
     PCF <-->|"N36"| UDR
     NEF <-->|"N37"| UDR
-    AF5["AF\nApplication"] <-->|"N5"| PCF
+    AF5 <-->|"N5"| PCF
     SMSF <-->|"SMS policy / procedures"| AMF
     EIRFE <-->|"equipment identity query"| EIRBE
     EIRFE <-->|"policy / screening"| AMF
@@ -278,24 +257,27 @@ flowchart LR
 
 ### 4G/LTE EPC Core network
 
-#### Diagram 5. Attach, bearers, IMS, and user traffic
+#### Attach, bearers, IMS, and user traffic
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Access4G["Device and E-UTRAN"]
         UE4["UE\nDevice"]
         eNB["eNodeB\nLTE base station"]
+        UE4 <-->|"LTE-Uu: radio"| eNB
     end
 
     subgraph Control4G["EPC control and policy"]
         MME["MME\nMobility and attach"]
         HSS["HSS\nSubscriber and auth data"]
         PCRF["PCRF\nPolicy and charging"]
+        MME <-->|"S6a: authentication"| HSS
     end
 
     subgraph Gateways4G["EPC gateways"]
         SGW["SGW\nServing gateway"]
         PGW["PGW\nPDN gateway / PCEF"]
+        SGW <-->|"S5: control + data"| PGW
     end
 
     subgraph Services4G["External networks and services"]
