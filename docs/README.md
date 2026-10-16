@@ -140,7 +140,13 @@ flowchart LR
 - **User traffic:** UE ↔ gNB ↔ UPF ↔ DN. AMF, SMF, and the service-based interfaces (SBI) do not forward user payload.
 - **Hub integration:** the dotted policy input is operator-defined, **not a standardized 3GPP interface**.
 
-**Function names:** UE — User Equipment; AMF — Access and Mobility Management Function; SMF — Session Management Function; PCF — Policy Control Function; UPF — User Plane Function; DN — Data Network.
+**Function names:** 
+UE — User Equipment 
+AMF — Access and Mobility Management Function
+SMF — Session Management Function 
+PCF — Policy Control Function 
+UPF — User Plane Function 
+DN — Data Network
 
 #### Diagram 2. Authentication, discovery, and supporting services
 
