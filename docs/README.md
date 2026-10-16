@@ -523,6 +523,7 @@ ZTNA helps protect against malicious actors abusing third-party applications by 
 ## ZTA layout for 5G Core Network
 
 ```plantuml
+
 @startuml
 left to right direction
 skinparam componentStyle rectangle
@@ -573,6 +574,7 @@ note bottom of UPF
   ZTA / ZTNA is not inline here.
 end note
 @enduml
+
 ```
 
 ZTA, with ZTNA as an access implementation, governs administrative and support access to 5G Core resources using identity, device trust, risk, and least-privilege policy. It complements—but does not replace—3GPP subscriber authentication or user-plane protections, and must not be inserted inline on user-data paths.
