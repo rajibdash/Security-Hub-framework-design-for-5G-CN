@@ -5,11 +5,52 @@ It does not replace baseline subscriber authentication, authorization, or ongoin
 
 ## Security objectives
 
-The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 security requirements. It applies defense in depth across the device, access network, 5G core, cloud/virtualization, management, and recovery boundaries.
+The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 security requirements. It applies defense in depth across the device, access network, 5G core, cloud/virtualization, management, and governance planes.
 
-## Security Hub framework design for 5G CN
+## Security technology recommendations
 
-Investigation, research and proposal for Network Security Hub for security check and clearance via Cryptographic signature identification of device before access.
+The architecture should be implemented with layered security technologies rather than relying on any single control. The following recommendations map to the Hub and the surrounding 5G/EPC environment.
+
+### Device and identity technologies
+
+- **PKI** for device, operator, workload, and API identities.
+- **Certificate lifecycle management** for issuance, rotation, renewal, revocation, and trust-store control.
+- **HSM, TPM, secure element, or TEE** to protect private keys and support attestation where hardware allows it.
+- **Device posture / EDR / mobile threat defense** where the endpoint class supports it.
+- **Secure boot and remote attestation** for trusted startup and integrity verification.
+
+### Access, transport, and perimeter technologies
+
+- **Mutual TLS (mTLS)** for service-to-service authentication in SBI and Hub integrations.
+- **IPsec or equivalent transport protection** where trust boundaries require network-layer confidentiality/integrity.
+- **Firewalls and microsegmentation** between device, RAN, core, management, tenant, and cloud zones.
+- **IDS/IPS/NDR** at ingress/egress and east-west boundaries to detect signaling abuse, lateral movement, and protocol anomalies.
+- **Rate limiting and anti-DDoS controls** for signaling storms, API abuse, and brute-force attempts.
+
+### 5G core, API, and platform technologies
+
+- **API gateway / service mesh policy enforcement** for authentication, authorization, schema validation, and traffic shaping.
+- **WAF / API security controls** for NEF, AF, and exposed management APIs.
+- **HSM-backed key management** for NF credentials, signing keys, and sensitive secrets.
+- **Least-privilege IAM** with strong authentication for NF administrators and automation identities.
+- **Container and runtime security** for CNFs, orchestration, admission control, image verification, and runtime threat detection.
+
+### Security Hub and operations technologies
+
+- **SIEM** to aggregate, normalize, correlate, and retain security telemetry.
+- **SOAR** to automate triage, containment, approval workflows, and response playbooks.
+- **PAM** for privileged operator and administrator access to the Hub and supporting platforms.
+- **UEBA / risk analytics** to score device, session, NF, and operator behavior.
+- **Immutable logging / WORM storage** for audit-grade evidence.
+- **Time synchronization and log integrity controls** for trusted event correlation.
+
+### Governance, recovery, and assurance technologies
+
+- **Backup encryption and tested recovery** for Hub, policy, identity, and telemetry services.
+- **Signed SBOMs and supply-chain provenance** for software, images, and ML artifacts.
+- **Vulnerability management and patch orchestration** across infrastructure and workloads.
+- **Configuration baselines and drift detection** for telecom and cloud assets.
+- **Security testing and continuous assurance** including control validation, red-team/blue-team exercises, and recovery drills.
 
 ## Current Best Thinking
 
@@ -25,18 +66,18 @@ in network operations/communications.
 
 | Layer | Security controls |
 | --- | --- |
-| Device and identity | Verify device credentials and cryptographic signatures, certificate validity and revocation, secure boot/attestation where supported, and software/inventory status. Bind identity to asset ownership and revocation workflows. |
-| Access and transport | Apply 5G authentication and key-management procedures, mutual authentication where supported, protected signaling/user-plane transport, segmentation, and rate limits. Do not trust transport alone. |
-| 5G core and services | Enforce least-privilege authorization between network functions, secure service-based interfaces, validate API inputs, protect credentials and keys, and isolate tenants and workloads. |
-| Cloud, virtualization, and supply chain | Harden hosts and containers, restrict administrative interfaces, separate management and workload planes, maintain signed and traceable software artifacts, and verify provenance of images and models. |
-| Security Hub and operations | Centralize policy decisions and auditable security events; protect the Hub as a critical control plane; use role separation, strong administrator authentication, tamper-evident logging, and safe fallback behavior. |
-| Governance and recovery | Maintain risk assessments, asset ownership, incident response and recovery plans, access reviews, evidence of control operation, and continual improvement. Apply information-security controls to changes and exceptions. |
+| Device and identity | Verify device credentials and cryptographic signatures, certificate validity and revocation, secure boot/attestation where supported, and software/inventory status. Bind identities to PKI, HSM-backed keys, and posture signals. |
+| Access and transport | Apply 5G authentication and key-management procedures, mutual authentication where supported, protected signaling/user-plane transport, segmentation, and rate limits. Do not trust transport alone; combine **firewalls**, **IDS/IPS**, and **encryption** at boundaries. |
+| 5G core and services | Enforce least-privilege authorization between network functions, secure service-based interfaces, validate API inputs, protect credentials and keys, and isolate tenants and workloads. Use **mTLS**, **API gateway**, **WAF/API security**, **HSM**, and **service-mesh policy** where appropriate. |
+| Cloud, virtualization, and supply chain | Harden hosts and containers, restrict administrative interfaces, separate management and workload planes, maintain signed and traceable software artifacts, and verify builds and images. Use **EDR/XDR**, **container runtime security**, **SBOM/provenance**, and **configuration drift detection**. |
+| Security Hub and operations | Centralize policy decisions and auditable security events; protect the Hub as a critical control plane; use role separation, strong administrator authentication, tamper-evident logging, **SIEM**, **SOAR**, **PAM**, and **UEBA** for detection and response. |
+| Governance and recovery | Maintain risk assessments, asset ownership, incident response and recovery plans, access reviews, evidence of control operation, and continual improvement. Apply information protection, backup encryption, key rotation, and disaster recovery testing. |
 
 ## Core network architectures and flows
 
 The diagrams below cover the main functions and end-to-end paths for **non-roaming 5G standalone (SA)** and **4G/LTE Evolved Packet Core (EPC)** access.
 
-These are logical reference architectures, not deployment inventories or exhaustive maps of every optional 3GPP interface. Functions may be distributed or combined; roaming, interworking, non-3GPP access, and vendor-specific topologies can alter the exact realization.
+These are logical reference architectures, not deployment inventories or exhaustive maps of every optional 3GPP interface. Functions may be distributed or combined; roaming, interworking, non-3GPP access, and local breakout can add additional paths.
 
 **How to read the diagrams**
 
@@ -121,9 +162,9 @@ flowchart LR
 
 **Function names:** AUSF — Authentication Server Function; UDM — Unified Data Management; UDR — Unified Data Repository; NRF — Network Repository Function; NSSF — Network Slice Selection Function; CHF — Charging Function; AF — Application Function; NEF — Network Exposure Function.
 
-**SBI routing:** NF consumers invoke producer services directly or indirectly through an optional Service Communication Proxy (SCP), according to the deployment model. There is no extra network function inserted in the user-plane path.
+**SBI routing:** NF consumers invoke producer services directly or indirectly through an optional Service Communication Proxy (SCP), according to the deployment model. There is no extra network function inserted into the user-data path.
 
-Producer API names are **Namf, Nsmf, Nnssf, Nnrf, Nausf, Nudm, Npcf, Nudr, Nnef, and Nchf**. Reference-point labels in the diagrams identify key NF relationships; the flow details below pair them with the corresponding procedures.
+Producer API names are **Namf, Nsmf, Nnssf, Nnrf, Nausf, Nudm, Npcf, Nudr, Nnef, and Nchf**. Reference-point labels in the diagrams identify key NF relationships; the flow details below pair them with the relevant procedures.
 
 ##### 5G SA diagram scope note
 
@@ -184,7 +225,7 @@ flowchart LR
 
 ##### Discovery and slice selection
 
-NFs register profiles and service availability with the NRF and discover authorized producers using **Nnrf**. The AMF consults the NSSF using **N22 / Nnssf** for slice selection; subscription, availability, and policy context guide the choice.
+NFs register profiles and service availability with the NRF and discover authorized producers using **Nnrf**. The AMF consults the NSSF using **N22 / Nnssf** for slice selection; subscription, availability, and policy data support the decision.
 
 ##### Registration and authentication
 
@@ -192,7 +233,7 @@ UE sends a NAS Registration Request over **N1**, relayed by the gNB over **N2 (N
 
 AMF invokes AUSF over **N12 / Nausf**; AUSF uses UDM over **N13 / Nudm** for authentication support. UDM's authentication credential processing function (ARPF) handles home-network credentials.
 
-**5G-AKA or EAP-AKA'**, as applicable, establishes authenticated access and key material. NAS and access-stratum security are activated in their respective procedures. Device posture does not replace subscriber authentication.
+**5G-AKA or EAP-AKA'**, as applicable, establishes authenticated access and key material. NAS and access-stratum security are activated in their respective procedures. Device posture does not replace subscriber authentication; it supplements it.
 
 ##### PDU session establishment
 
@@ -209,7 +250,7 @@ N1/N2 session signaling configures UE and gNB resources and N3 tunnel informatio
 
 ##### User-plane forwarding and lifecycle
 
-**UE ↔ gNB ↔ UPF ↔ DN** uses Uu, **N3 / GTP-U**, and **N6**. SMF programs packet detection, forwarding, QoS enforcement, and usage reporting in UPF over N4; multiple UPFs may add **N9 / GTP-U** for inter-UPF forwarding in supported designs.
+**UE ↔ gNB ↔ UPF ↔ DN** uses Uu, **N3 / GTP-U**, and **N6**. SMF programs packet detection, forwarding, QoS enforcement, and usage reporting in UPF over N4; multiple UPFs may add **N9 / GTP-U** for inter-UPF paths.
 
 Mobility updates tunnels, and session release removes the associated resources and forwarding state. AMF, SMF, and the SBI are not in the user-data path.
 
@@ -233,7 +274,7 @@ flowchart LR
 
 - **Observe:** collect authorized NF/API security events, device-attestation results where supported, and user-plane anomaly/usage telemetry through operator-defined management and analytics integrations.
 - **Enforce:** feed risk decisions into policy and admission controls through supported integration points. PCF/SMF and UPF remain responsible for standard policy/session enforcement.
-- **Protect interfaces:** protect SBI with authenticated, authorized service access, TLS and applicable OAuth 2.0 controls. Protect N2/N3/N4 transport according to trust boundaries, restrict exposure, and log policy decisions.
+- **Protect interfaces:** protect SBI with authenticated, authorized service access, TLS and applicable OAuth 2.0 controls. Protect N2/N3/N4 transport according to trust boundaries, restrict exposure, and monitor anomalies.
 - **Minimize sensitive data:** do not export subscriber keys or raw authentication vectors to the Hub; minimize identity and traffic metadata.
 
 ##### 5GC function coverage table
@@ -310,7 +351,7 @@ flowchart TB
 - **IMS:** Rx carries P-CSCF media-policy requirements; Cx connects I-CSCF/S-CSCF subscriber services to HSS.
 - **Hub integration:** the dotted policy input is operator-defined, **not a standardized 3GPP interface**.
 
-**Function names:** MME — Mobility Management Entity; HSS — Home Subscriber Server; SGW — Serving Gateway; PGW — PDN Gateway; PDN — Packet Data Network; PCRF — Policy and Charging Rules Function; IMS — IP Multimedia Subsystem; P-CSCF — Proxy Call Session Control Function.
+**Function names:** MME — Mobility Management Entity; HSS — Home Subscriber Server; SGW — Serving Gateway; PGW — PDN Gateway; PDN — Packet Data Network; PCRF — Policy and Charging Rules Function.
 
 This shows the **GTP-based EPC option with integrated gateway control/user-plane functions**. S5 connects SGW and PGW within a PLMN; **S8** is the corresponding inter-PLMN reference point for applicable roaming deployments.
 
@@ -320,7 +361,7 @@ IMS is an optional service domain reached through packet connectivity, not a man
 
 ##### EPS attach and authentication
 
-UE sends a NAS Attach Request via eNodeB and **S1-MME (S1AP / SCTP)** to MME. MME coordinates identity, security, and location registration with HSS over **S6a / Diameter**; subscription and APN authorization are checked before connectivity is granted.
+UE sends a NAS Attach Request via eNodeB and **S1-MME (S1AP / SCTP)** to MME. MME coordinates identity, security, and location registration with HSS over **S6a / Diameter**; subscription and APN authorization are part of the attach procedure.
 
 MME retrieves authentication vectors from HSS over S6a and conducts **EPS-AKA** with UE. The resulting key hierarchy supports NAS security between UE/MME and access-stratum security between UE/eNodeB.
 
@@ -346,7 +387,7 @@ P-CSCF supplies media-session requirements over **Rx / Diameter** to PCRF; Gx ru
 
 ##### User-plane forwarding and lifecycle
 
-**UE ↔ eNodeB ↔ SGW ↔ PGW ↔ external PDN/IMS** uses LTE-Uu, **S1-U / GTP-U**, **S5 / GTP-U**, and **SGi / IP**. SGW anchors access mobility; PGW provides PDN connectivity and policy enforcement. MME, HSS, and PCRF do not forward user payload.
+**UE ↔ eNodeB ↔ SGW ↔ PGW ↔ external PDN/IMS** uses LTE-Uu, **S1-U / GTP-U**, **S5 / GTP-U**, and **SGi / IP**. SGW anchors access mobility; PGW provides PDN connectivity and policy enforcement.
 
 Handover/path-switch procedures update tunnels, and detach/PDN disconnection releases bearers and gateway state.
 
@@ -369,37 +410,37 @@ The Hub integrations above are proposal-specific and need deployment-specific th
 
 ## Zero-trust and adaptive security access
 
-Every access request is evaluated using verified identity, device posture, requested resource, service purpose, and current risk. Grant only the minimum necessary scope and duration. Reassess access when conditions change.
+Every access request is evaluated using verified identity, device posture, requested resource, service purpose, and current risk. Grant only the minimum necessary scope and duration. Reassess access when posture, identity assurance, or threat context changes.
 
-The Hub should fail securely for new or elevated access when required identity or policy checks cannot be completed. Existing mission-critical sessions must follow a pre-approved, narrowly scoped degraded mode when appropriate.
+The Hub should fail securely for new or elevated access when required identity or policy checks cannot be completed. Existing mission-critical sessions must follow a pre-approved, narrowly scoped degraded-access mode when defined by policy.
 
 ## Cyberphysical security for AI/ML-enabled telecom
 
-Cyberphysical security protects the combined digital and physical system: sensing, computation, communication, and control that affect real-world network equipment and services. In this proposal, that includes AI/ML pipelines, automation agents, radio infrastructure, edge/cloud systems, and operational controls.
+Cyberphysical security protects the combined digital and physical system: sensing, computation, communication, and control that affect real-world network equipment and services. In this proposal, that includes AI-supported operational workflows, automated control loops, and fielded infrastructure.
 
 ### What is needed
 
-- **Governance and accountability:** maintain an inventory of cyberphysical assets, owners, dependencies, safety and service criticality, and approved operating limits. Define who may approve, deploy, suspend, or override automation.
-- **Secure architecture and boundaries:** map control, management, user, and safety-relevant paths across UE, RAN, core, edge/cloud, and supplier systems. Segment these domains, minimize exposed interfaces, and constrain trust relationships.
+- **Governance and accountability:** maintain an inventory of cyberphysical assets, owners, dependencies, safety and service criticality, and approved operating limits. Define who may approve, deploy, and override automated actions.
+- **Secure architecture and boundaries:** map control, management, user, and safety-relevant paths across UE, RAN, core, edge/cloud, and supplier systems. Segment these domains, minimize exposed interfaces, and constrain administrative reach.
 - **Identity and trust:** use unique, lifecycle-managed identities for devices, network functions, workloads, models, agents, and operators. Authenticate and authorize every interaction with least privilege.
-- **Telemetry and observability:** correlate authorized network, system, radio, physical-condition, model, and agent-action telemetry with reliable time and asset context. Protect logs against tampering and loss.
-- **Safety, resilience, and response:** define safe operating envelopes, human oversight and emergency stop/override paths, bounded actions, and pre-approved fallback behavior. Prepare coordinated cyber-physical incident response.
+- **Telemetry and observability:** correlate authorized network, system, radio, physical-condition, model, and agent-action telemetry with reliable time and asset context. Protect logs against tampering and preserve chain of custody.
+- **Safety, resilience, and response:** define safe operating envelopes, human oversight and emergency stop/override paths, bounded actions, and pre-approved fallback behavior. Prepare coordinated cyber and physical incident response.
 
 ### Main challenges
 
-- **AI/ML Ops and autonomy:** models can drift, be poisoned, or behave unexpectedly under changing conditions. Automated pipelines and agents increase the speed, scale, and reach of changes, while opaque decisions can slow investigation.
-- **Mixed vendors and legacy systems:** equipment, interfaces, update practices, assurance evidence, and telemetry vary across suppliers and generations. Some fielded devices have limited cryptographic capability or patchability.
-- **Physical-layer dependencies:** radio propagation, spectrum conditions, antennas, synchronization, power, backhaul, and site access affect service behavior. Physical faults and environmental changes can look like cyber incidents and vice versa.
-- **Mission-critical consequences:** outages or unsafe changes can affect emergency communications and public safety. Availability and rapid recovery must be balanced with authentication, containment, and control.
-- **Operational complexity:** distributed edge sites, shared infrastructure, real-time constraints, data quality, and dependence on identity, time, telemetry, and model services complicate consistent policy enforcement.
+- **AI/ML Ops and autonomy:** models can drift, be poisoned, or behave unexpectedly under changing conditions. Automated pipelines and agents increase the speed, scale, and reach of changes, while opaque decisions reduce explainability.
+- **Mixed vendors and legacy systems:** equipment, interfaces, update practices, assurance evidence, and telemetry vary across suppliers and generations. Some fielded devices have limited cryptographic capability or weak remote management controls.
+- **Physical-layer dependencies:** radio propagation, spectrum conditions, antennas, synchronization, power, backhaul, and site access affect service behavior. Physical faults and environmental changes can look like cyber issues, and vice versa.
+- **Mission-critical consequences:** outages or unsafe changes can affect emergency communications and public safety. Availability and rapid recovery must be balanced with authentication, containment, and evidence preservation.
+- **Operational complexity:** distributed edge sites, shared infrastructure, real-time constraints, data quality, and dependence on identity, time, telemetry, and model services complicate consistent control.
 
 ### Framework design
 
-Use layered controls and defense in depth from physical sites and radio access through transport, core, edge/cloud, AI/ML pipelines, management, and operations. Apply zero trust to users, devices, workloads, models, and automated agents.
+Use layered controls and defense in depth from physical sites and radio access through transport, core, edge/cloud, AI/ML pipelines, management, and operations. Apply zero trust to users, devices, workloads, models, agents, and vendors.
 
-Constrain automation with narrowly scoped, time-limited permissions, action allowlists and rate limits, policy checks, independent safety constraints, and human approval for high-impact changes. Separate training, inference, management, and safety telemetry paths.
+Constrain automation with narrowly scoped, time-limited permissions, action allowlists and rate limits, policy checks, independent safety constraints, and human approval for high-impact changes. Separate training, validation, deployment, and operational control.
 
-Continuously monitor system and physical-layer indicators, compare observed behavior with approved baselines and safety limits, and investigate anomalies using correlated evidence. Prepare tested safe-mode and recovery playbooks.
+Continuously monitor system and physical-layer indicators, compare observed behavior with approved baselines and safety limits, and investigate anomalies using correlated evidence. Prepare tested safe-mode and recovery procedures for critical services.
 
 ### High-level attack and failure categories
 
@@ -407,54 +448,54 @@ The following categories support threat modeling and defensive planning; they ar
 
 | Category | Examples and potential effects |
 | --- | --- |
-| Radio and physical-layer interference | Jamming or harmful interference, spoofed or manipulated signals, positioning/timing deception, and exploitation of weak or misconfigured radio parameters can degrade availability and trust. |
-| Physical infrastructure and environment | Unauthorized site or equipment access, tampering with antennas/cabling, power or cooling disruption, environmental damage, and compromise of exposed edge equipment can create cascading failures. |
-| RAN, transport, and control signaling | Malformed or abusive signaling, protocol or configuration weaknesses, routing/backhaul disruption, and manipulation of control-plane information can cause service degradation or redirect traffic. |
+| Radio and physical-layer interference | Jamming or harmful interference, spoofed or manipulated signals, positioning/timing deception, and exploitation of weak or misconfigured radio parameters can affect availability and trust. |
+| Physical infrastructure and environment | Unauthorized site or equipment access, tampering with antennas/cabling, power or cooling disruption, environmental damage, and compromise of exposed edge equipment can create outage or safety impact. |
+| RAN, transport, and control signaling | Malformed or abusive signaling, protocol or configuration weaknesses, routing/backhaul disruption, and manipulation of control-plane information can cause service degradation or unauthorized access. |
 | Sensors, telemetry, and data integrity | Forged, replayed, missing, delayed, or biased measurements and logs can conceal faults, trigger incorrect controls, or contaminate operational and training data. |
 | AI/ML pipeline and model | Training-data poisoning, model tampering or substitution, adversarial inputs, extraction or leakage, drift, and compromised dependencies can produce unsafe or misleading decisions. |
-| Agents, APIs, and automation | Compromised agent identities, excessive tool permissions, prompt or context manipulation, unauthorized API actions, and unsafe feedback loops can turn a limited compromise into broad operational impact. |
-| Identity, software, and supply chain | Stolen credentials, weak key lifecycle, compromised updates or build systems, counterfeit or altered components, and unverified model/software provenance can undermine trust in the stack. |
+| Agents, APIs, and automation | Compromised agent identities, excessive tool permissions, prompt or context manipulation, unauthorized API actions, and unsafe feedback loops can turn a limited compromise into broader control loss. |
+| Identity, software, and supply chain | Stolen credentials, weak key lifecycle, compromised updates or build systems, counterfeit or altered components, and unverified model/software provenance can undermine trust across the stack. |
 | Availability, safety, and recovery | Denial of service, cascading failures, resource exhaustion, destructive changes, and attacks on backup, failover, or recovery dependencies can interrupt mission-critical services. |
 
 ## TCC and mission-critical operation or communications
 
-For TCC deployments and other mission-critical services, include the operational threat model, service criticality, users, and safety constraints in policy and risk decisions. Preserve availability through redundancy, congestion management, prioritized service, and tested fallback.
+For TCC deployments and other mission-critical services, include the operational threat model, service criticality, users, and safety constraints in policy and risk decisions. Preserve availability through layered detection, graceful degradation, fail-safe defaults, and tested recovery.
 
-Prioritize essential communications under congestion, isolate faults and compromised components, and maintain a secure fallback mode with explicit limits and expiry. Test loss of connectivity to critical dependencies and recovery under degraded conditions.
+Prioritize essential communications under congestion, isolate faults and compromised components, and maintain a secure fallback mode with explicit limits and expiry. Test loss of connectivity to critical dependencies and verify emergency procedures.
 
 ## Standards and assurance crosswalk
 
 | Framework | Design application | Assurance evidence |
 | --- | --- | --- |
-| 3GPP, especially TS 33.501 | Use the 5G system security architecture and procedures as the baseline for subscriber authentication, key handling, and protection of 5G interfaces. | Architecture and interface mapping, procedure conformance, security test results. |
-| GSMA, including NESAS and the GSMA 5G security guidance | Apply network-equipment lifecycle assurance and telecom-specific security guidance to procurement, supplier evaluation, and operation. | Supplier evidence, secure development controls, acceptance and validation records. |
-| ETSI | Apply relevant telecom and NFV security specifications to virtualized network functions, cloud infrastructure, and management interfaces. | Hardening baselines, isolation tests, vulnerability remediation tracking. |
-| NIST CSF 2.0, SP 800-207, and applicable SP 800-53 controls | Organize governance and risk outcomes, implement zero-trust access decisions, and select/test technical and operational controls. | Risk assessments, control mappings, access decisions, and monitoring outputs. |
-| ISO/IEC 27001:2022 | Operate the framework within a scoped information security management system, including risk treatment and continual improvement. | Defined ISMS scope, risk-treatment records, internal audit results, and management review. |
+| 3GPP, especially TS 33.501 | Use the 5G system security architecture and procedures as the baseline for subscriber authentication, key handling, and protection of 5G interfaces. | Architecture and implementation mapping, test results, conformance evidence. |
+| GSMA, including NESAS and the GSMA 5G security guidance | Apply network-equipment lifecycle assurance and telecom-specific security guidance to procurement, supplier evaluation, and operation. | Supplier assurance records, vulnerability handling process, control validation. |
+| ETSI | Apply relevant telecom and NFV security specifications to virtualized network functions, cloud infrastructure, and management interfaces. | Hardening baselines, isolation tests, vulnerability scan reports. |
+| NIST CSF 2.0, SP 800-207, and applicable SP 800-53 controls | Organize governance and risk outcomes, implement zero-trust access decisions, and select/test technical and operational controls. | Control register, risk treatment plan, identity and logging evidence. |
+| ISO/IEC 27001:2022 | Operate the framework within a scoped information security management system, including risk treatment and continual improvement. | Defined ISMS scope, risk-treatment records, audit artifacts, corrective actions. |
 
-This is a practical mapping, not a statement that the frameworks are interchangeable. Maintain a deployment-specific control register with the exact standard edition and clause/control, implementation status, exceptions, and evidence.
+This is a practical mapping, not a statement that the frameworks are interchangeable. Maintain a deployment-specific control register with the exact standard edition and clause/control, implementation status, and evidence.
 
 ## Validation and lifecycle management
 
-Before deployment, threat-model each service and trust boundary; verify __cryptographic identity__ and authorization paths; test segmentation/micro segmentation (i.e., how to combine traditional network segmentation with workload- and service-level isolation); and validate logging, retention, and recovery. Reassess after changes, incidents, and major software or topology updates.
+Before deployment, threat-model each service and trust boundary; verify __cryptographic identity__ and authorization paths; test segmentation/micro segmentation (i.e., how to combine traditional network segmentation with fine-grained workload separation) and failover; and confirm that monitoring, incident response, and recovery are exercised regularly.
 
 ## 5G control- and user-plane vulnerability review
 
-This section consolidates the attached survey, *Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies*, as an additional threat-modeling reference for the repository.
+This section consolidates the attached survey, *Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies*, as an additional threat-modeling reference.
 
 ### Scope, contribution, and analytical position
 
-The paper is a vulnerability-prioritized survey of 5G Standalone (SA) control-plane, user-plane, and cross-plane weaknesses. Its contribution is to map reported threats to 5G network functions and interfaces, then rank them by practical impact and exploitability rather than treating all weaknesses equally.
+The paper is a vulnerability-prioritized survey of 5G Standalone (SA) control-plane, user-plane, and cross-plane weaknesses. Its contribution is to map reported threats to 5G network functions and interfaces rather than to propose a single defense architecture.
 
 ### Review protocol and architecture map
 
-The authors describe a PRISMA-aligned literature review covering 2020–2025. They searched IEEE Xplore, ACM Digital Library, SpringerLink, Google Scholar, NVD/CVE records, GSMA material, 3GPP security references, and related technical sources to consolidate attack patterns and defenses.
+The authors describe a PRISMA-aligned literature review covering 2020–2025. They searched IEEE Xplore, ACM Digital Library, SpringerLink, Google Scholar, NVD/CVE records, GSMA material, 3GPP security documents, and related sources.
 
 The paper classifies exposure by the primary affected domain:
 
 - **Control plane:** UE/gNB signaling and N1/N2, AMF/SMF/AUSF/UDM/PCF, service-based interfaces (SBI), and SMF–UPF session control over N4/PFCP.
 - **User plane:** UPF forwarding, GTP-U tunnels such as N3/N9, and traffic crossing slice boundaries.
-- **Cross-plane and shared infrastructure:** slice isolation, shared-resource contention and side channels, common data repositories, virtualization/orchestration, and radio/spectrum conditions that affect both control and user flows.
+- **Cross-plane and shared infrastructure:** slice isolation, shared-resource contention and side channels, common data repositories, virtualization/orchestration, and radio/spectrum conditions that affect both planes.
 
 The following diagrams separate the concern areas so they remain easy to read in GitHub’s renderer.
 
@@ -505,21 +546,21 @@ This diagram keeps each boundary distinct:
 
 | Area | Vulnerability patterns highlighted in the survey | Security Hub and operator focus |
 | --- | --- | --- |
-| Container and orchestration security | Untrusted or altered images, supply-chain compromise, excessive container privileges, runtime escapes, and exposed orchestration credentials can break workload isolation. | Enforce signed images, least privilege, runtime hardening, and continuous provenance checks. |
-| Control-plane denial of service | NGAP signaling floods and registration/paging storms can consume AMF/UDM capacity; signaling may be costly to process even when rejected. | Apply signaling validation, rate limits, admission control, and anomaly detection. |
-| User-plane denial of service and visibility | GTP-U echo amplification can turn a compromised network element into a traffic amplifier; limited internal user-plane visibility can delay detection of abuse. | Track user-plane anomalies, constrain forwarding behavior, and inspect supported telemetry. |
-| PFCP / N4 | Association flooding or weak peer/node validation can exhaust SMF state or enable unauthorized association and forwarding-rule changes, bridging control decisions to user-plane impact. | Authenticate peers, validate PFCP state transitions, and monitor session-control anomalies. |
-| MitM and access paths | The survey discusses constrained exposure during initial registration before security activation, radio-access impersonation scenarios, and compromised untrusted non-3GPP access. | Reduce pre-security exposure, verify access-path identity, and protect alternative access channels. |
-| Synchronization, jamming, and spoofing | SSB interference/jamming can disrupt synchronization and availability; spoofed or manipulated signals and physical tampering can mislead devices or impair access. | Improve radio monitoring, spectrum awareness, and resilience to synchronization disruption. |
-| Spectrum slicing and isolation | Unauthorized spectrum use or inter-slice interference can degrade slice QoS; logical slices sharing RAN, backhaul, or compute may leak information through contention. | Enforce slice isolation, resource bounds, and cross-slice anomaly detection. |
-| Control-plane APIs and identity | Weak SBI/API authorization or input handling can expose NF services and common data. Control-plane identifier exposure (for example, IMEI/PEI or 5G-GUTI) can enable tracking or correlation. | Protect APIs with least privilege, input validation, and identifier minimization. |
-| AKA and software-defined networking | The paper discusses literature claims about replay/session-confusion or integrity assumptions in AKA and notes software-defined control as an expanded programmability surface. | Validate protocol implementations, keep control logic tightly governed, and monitor for misuse of programmability. |
+| Container and orchestration security | Untrusted or altered images, supply-chain compromise, excessive container privileges, runtime escapes, and exposed orchestration credentials can break workload isolation. | Enforce signed images, admission controls, least privilege, runtime detection, and secret protection. |
+| Control-plane denial of service | NGAP signaling floods and registration/paging storms can consume AMF/UDM capacity; signaling may be costly to process even when rejected. | Apply signaling validation, rate limiting, prioritization, and capacity protection. |
+| User-plane denial of service and visibility | GTP-U echo amplification can turn a compromised network element into a traffic amplifier; limited internal user-plane visibility can delay detection of attacks. | Monitor user-plane behavior, detect anomalies, and limit amplification paths. |
+| PFCP / N4 | Association flooding or weak peer/node validation can exhaust SMF state or enable unauthorized association and forwarding-rule changes, bridging control decisions to user-plane impact. | Authenticate peers, validate state transitions, and protect PFCP sessions. |
+| MitM and access paths | The survey discusses constrained exposure during initial registration before security activation, radio-access impersonation scenarios, and compromised untrusted non-3GPP access. | Use strong authentication, protected transport, and boundary controls. |
+| Synchronization, jamming, and spoofing | SSB interference/jamming can disrupt synchronization and availability; spoofed or manipulated signals and physical tampering can mislead devices or impair access. | Combine radio monitoring, physical protection, and fallback procedures. |
+| Spectrum slicing and isolation | Unauthorized spectrum use or inter-slice interference can degrade slice QoS; logical slices sharing RAN, backhaul, or compute may leak information through contention. | Enforce isolation, monitor contention, and validate slice policy. |
+| Control-plane APIs and identity | Weak SBI/API authorization or input handling can expose NF services and common data. Control-plane identifier exposure (for example, IMEI/PEI or 5G-GUTI) can enable tracking or correlation. | Harden APIs, minimize identity exposure, and centralize authorization. |
+| AKA and software-defined networking | The paper discusses literature claims about replay/session-confusion or integrity assumptions in AKA and notes software-defined control as an expanded programmability risk. | Validate implementations, monitor control logic, and protect trusted inputs. |
 
-The mapping is useful for Security Hub telemetry and risk correlation: associate an alert with its NF, interface, plane, slice, asset owner, and evidence confidence. Keep enforcement at the relevant control point instead of inserting new unvalidated forwarding paths.
+The mapping is useful for Security Hub telemetry and risk correlation: associate an alert with its NF, interface, plane, slice, asset owner, and evidence confidence. Keep enforcement at the relevant control point rather than inserting the Hub into data paths.
 
 ### Criticality scoring and risk prioritization
 
-The paper describes a semi-quantitative score combining exploit probability, impact, real-world likelihood, and CVSS-derived severity, with inputs normalized to a 0–1 scale. Its narrative formula is intended to prioritize issues that are both realistic and operationally important.
+The paper describes a semi-quantitative score combining exploit probability, impact, real-world likelihood, and CVSS-derived severity, with inputs normalized to a 0–1 scale. Its narrative formula is useful as a prioritization aid, but it should be adapted to local architecture and mission context.
 
 The survey’s overall prioritization is still useful qualitatively:
 
@@ -527,21 +568,21 @@ The survey’s overall prioritization is still useful qualitatively:
 2. **High-impact follow-up:** PFCP association abuse, GTP-U amplification and user-plane interception, access-path MitM, AKA implementation assumptions, and inter-slice interference/isolation.
 3. **Context-dependent monitoring:** SSB jamming/spoofing and control-plane identifier exposure, whose impact depends on radio conditions, exposure, and service context.
 
-Operators should independently score each threat using local exposure, exploit evidence, service/safety impact, existing controls, and recovery capability. Priorities must reflect actual architecture, not only published severity.
+Operators should independently score each threat using local exposure, exploit evidence, service/safety impact, existing controls, and recovery capability. Priorities must reflect actual architecture, not only literature frequency.
 
 ### Mitigation synthesis and implications for the Security Hub
 
-The paper’s mitigation taxonomy spans identity/data protection, secure architecture, continuous monitoring and threat intelligence, personnel awareness, governance and collaboration, supply-chain control, and resilience.
+The paper’s mitigation taxonomy spans identity/data protection, secure architecture, continuous monitoring and threat intelligence, personnel awareness, governance and collaboration, supply-chain controls, and post-incident learning.
 
 - Give first attention to NF signaling overload protections, container/runtime isolation and provenance, authenticated N4/PFCP peers, and user-plane DDoS visibility.
-- Harden SBI and exposed APIs with NF identity, least-privilege authorization, input validation, rate limits, and auditable policy changes; protect subscriber data and identifiers through minimization.
-- Continuously correlate control-plane events, UPF telemetry, slice/resource behavior, software inventory, and infrastructure findings, while preserving privacy and separating operational control from investigative visibility.
+- Harden SBI and exposed APIs with NF identity, least-privilege authorization, input validation, rate limits, and auditable policy changes; protect subscriber data and identifiers through minimization and logging controls.
+- Continuously correlate control-plane events, UPF telemetry, slice/resource behavior, software inventory, and infrastructure findings, while preserving privacy and separating operational control from monitoring outputs.
 - Test mitigations for performance and availability effects—including processing, latency, resource use, and guard-band costs—and define safe fallback behavior for mission-critical services.
-- Track each finding to a specific asset/interface, evidence source, control owner, remediation, and retest. Distinguish a standards gap from a deployment/configuration gap; standards coverage does not automatically mean deployment safety.
+- Track each finding to a specific asset/interface, evidence source, control owner, remediation, and retest. Distinguish a standards gap from a deployment/configuration gap; standards coverage does not eliminate the need for implementation assurance.
 
-The survey concludes that control-plane signaling and virtualized infrastructure dominate its immediate concern, while user-plane monitoring and practical slice isolation remain under-addressed. It identifies these as important follow-on areas for both researchers and operators.
+The survey concludes that control-plane signaling and virtualized infrastructure dominate its immediate concern, while user-plane monitoring and practical slice isolation remain under-addressed. It identifies a need for more work on AI/ML-assisted detection, dynamic adaptation, and broader validation under realistic network conditions.
 
-**Source:** S. T. Aiello, B. P. Rimal, F. T. Sheldon, and Y. Wang, “Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies,” *Journal of Cybersecurity and Privacy*, 2025.
+**Source:** S. T. Aiello, B. P. Rimal, F. P. Sheldon, and Y. Wang, “Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies,” *Journal of Cybersecurity and Privacy*.
 
 ## Refrences
 Considering all security specifications and standardization aligned with international standards (e.g., 3GPP, GSMA, ETSI, NIST, ISO 27001, etc.), 
