@@ -1,7 +1,8 @@
 # Security Hub framework design for 5G core networks (draft) 
 
-This repository proposes a Network Security Hub for assessing and clearing devices before they access a 5G core network. Device cryptographic identification is one input to access decisions. 
-It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy.
+This document proposes a Network Security Hub for assessing and clearing devices before they access a 5G-SA core network (Strong Security check and clearance) and also applicable 4G/LTE->5G mobility cases as well. 
+Additionally, a **Device cryptographic identification** is necessary one input to access decisions. This Cryptograhic Identification is new way of mapping for device access and decision.  
+That means it does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy. All on-device agents will be gated by Security Hub to protect PS domain.
 
 ## Security technology recommendations
 
