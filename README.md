@@ -34,124 +34,263 @@ in network operations/communications.
 
 ## Core network architectures and flows
 
-The diagrams below cover the main functions and end-to-end paths for non-roaming 5G standalone (SA) and LTE/Evolved Packet Core (EPC) access. They are logical reference architectures, not deployment inventories or exhaustive maps of every optional 3GPP interface. Functions may be distributed or combined; roaming, interworking, non-3GPP access, and deployment-specific redundancy require additional paths. Solid links show standardized connectivity; dotted links show logical signaling or the proposed Security Hub integration, as labeled. Arrows indicate interaction paths, not every message direction; user traffic is bidirectional.
+The diagrams below cover the main functions and end-to-end paths for **non-roaming 5G standalone (SA)** and **4G/LTE Evolved Packet Core (EPC)** access.
+
+These are logical reference architectures, not deployment inventories or exhaustive maps of every optional 3GPP interface. Functions may be distributed or combined; roaming, interworking, non-3GPP access, and deployment-specific redundancy require additional paths.
+
+**How to read the diagrams**
+
+- **Solid links:** standardized connectivity, labeled with the interface and its purpose.
+- **Dotted links:** logical signaling or the proposed Security Hub integration, as labeled.
+- **Arrows:** interaction paths, not a message sequence. User traffic is bidirectional.
+- **Short node labels:** function acronyms and roles; full names appear below each view.
+
+The 5G architecture is split into two complementary views to keep the access/session path separate from supporting services. Neither view places the Security Hub in the user-data path.
 
 ### 5G SA Core network
+
+#### Access, sessions, policy, and user traffic
 
 ```mermaid
 flowchart TB
     subgraph Access5G["Device and NG-RAN"]
-        UE5["UE - User Equipment"]
-        gNB["gNB - 5G base station"]
-        UE5 <-->|"Uu - radio"| gNB
+        UE5["UE<br/>Device"]
+        gNB["gNB<br/>5G base station"]
+        UE5 <-->|"Uu: radio"| gNB
     end
 
-    subgraph Control5G["5GC control plane - service-based architecture"]
-        SBI["Service-based interfaces (SBI) - logical connectivity"]
-        AMF["AMF - Access and Mobility Management"]
-        SMF["SMF - Session Management"]
-        NSSF["NSSF - Network Slice Selection"]
-        NRF["NRF - NF Repository"]
-        AUSF["AUSF - Authentication Server"]
-        UDM["UDM - Unified Data Management"]
-        PCF["PCF - Policy Control"]
-        UDR["UDR - Unified Data Repository"]
-        NEF["NEF - Network Exposure"]
-        CHF["CHF - Charging"]
-        SCP["SCP - Service Communication Proxy"]
-        AMF <-->|"Namf"| SBI
-        SMF <-->|"Nsmf"| SBI
-        NSSF <-->|"Nnssf"| SBI
-        NRF <-->|"Nnrf - discovery and NF registration"| SBI
-        AUSF <-->|"Nausf"| SBI
-        UDM <-->|"Nudm"| SBI
-        PCF <-->|"Npcf"| SBI
-        UDR <-->|"Nudr"| SBI
-        NEF <-->|"Nnef"| SBI
-        CHF <-->|"Nchf"| SBI
-        SCP <-->|"Optional indirect SBI routing"| SBI
+    subgraph Control5G["5GC control plane"]
+        AMF["AMF<br/>Access and mobility"]
+        SMF["SMF<br/>Sessions"]
+        PCF["PCF<br/>Policy"]
+        AMF <-->|"N11: session setup"| SMF
+        AMF <-->|"N15: access policy"| PCF
+        SMF <-->|"N7: session policy"| PCF
     end
 
-    subgraph User5G["5GC user plane and services"]
-        UPF["UPF - User Plane Function"]
-        DN5["DN - Internet, enterprise, or IMS services"]
-        UPF <-->|"N6 - data forwarding"| DN5
+    subgraph User5G["User plane and services"]
+        UPF["UPF<br/>Packet forwarding"]
+        DN5["DN<br/>Internet / enterprise / IMS"]
+        UPF <-->|"N6: data"| DN5
     end
 
-    UE5 -.->|"N1 - logical NAS signaling via gNB"| AMF
-    gNB <-->|"N2 - NGAP / SCTP"| AMF
-    gNB <-->|"N3 - GTP-U user traffic"| UPF
-    SMF <-->|"N4 - PFCP control"| UPF
-    AF5["AF - Application Function"]
-    AF5 <-->|"Controlled exposure via NEF"| NEF
-    AF5 <-->|"N5 - trusted AF policy interaction"| PCF
-    Hub5["Proposed Security Hub - posture, risk, audit"]
-    Hub5 -.->|"Operator-defined policy integration - not a 3GPP interface"| PCF
+    UE5 -.->|"N1: NAS via gNB"| AMF
+    gNB <-->|"N2: access signaling"| AMF
+    gNB <-->|"N3: GTP-U data"| UPF
+    SMF <-->|"N4: PFCP rules"| UPF
+    Hub5["Proposed Security Hub<br/>Posture / risk / audit"]
+    Hub5 -.->|"Proposed policy input"| PCF
 ```
 
-The SBI box is a drawing aid, not an extra network function or a mandatory central bus. NF consumers invoke producer services directly or indirectly through an SCP according to the deployment model; not every NF communicates with every other NF. Service labels identify the producer APIs, while reference points below identify key NF relationships. N1 is a logical UE–AMF association carried over the radio and N2 path, not a direct physical connection.
+*5G SA access/session view: AMF coordinates access, SMF manages sessions, and UPF forwards user traffic.*
 
-| Flow | Key signaling and outcome |
-| --- | --- |
-| NF discovery and slice selection | NFs register profiles and service availability with the NRF and discover authorized producers using **Nnrf**. The AMF consults the NSSF using **N22 / Nnssf** for slice selection; subscription, availability, and operator policy constrain the allowed slices. |
-| Registration and access | UE sends a NAS Registration Request over **N1**, relayed by the gNB over **N2**. The AMF coordinates identity, authentication, NAS security, subscription checks, and registration acceptance; **N8 / Nudm** supports access to UDM registration/subscription services. |
-| Authentication and keys | AMF invokes AUSF over **N12 / Nausf**; AUSF uses UDM over **N13 / Nudm** for authentication support. UDM's authentication credential processing function (ARPF) handles home-network credentials. **5G-AKA or EAP-AKA'**, as applicable, establishes authenticated access and key material; NAS and access-stratum security are activated in their respective procedures. Device posture does not replace this process. |
-| PDU session establishment | UE requests a PDU session through AMF; AMF invokes SMF over **N11 / Nsmf**. SMF obtains session subscription data through **N10 / Nudm**, selects a UPF, and establishes **N4 / PFCP** rules. N1/N2 session signaling configures UE and gNB resources and N3 tunnel information before user traffic is forwarded. |
-| Policy, application influence, and data | AMF obtains access/mobility policy over **N15 / Npcf**; SMF obtains session policy over **N7 / Npcf**. PCF uses **N36 / Nudr**, UDM uses **N35 / Nudr**, and NEF can use **N37 / Nudr** for authorized repository access. A trusted AF can use **N5** toward PCF; external/untrusted AF access is mediated by NEF with authorization and filtering. |
-| Charging | SMF exchanges charging requests and usage information with CHF over **Nchf**. UPF usage reporting reaches SMF over N4; charging can affect session handling according to operator policy. |
-| User-plane forwarding and lifecycle | **UE ↔ gNB ↔ UPF ↔ DN** uses Uu, **N3 / GTP-U**, and **N6**. SMF programs packet detection, forwarding, QoS enforcement, and usage reporting in UPF over N4; multiple UPFs may add **N9 / GTP-U** links (not shown). Mobility updates tunnels, and session release removes the associated resources and forwarding state. AMF, SMF, and the SBI are not in the user-data path. |
+- **Registration:** UE → gNB → AMF; N1 is a logical UE–AMF association carried over the radio and N2 path, not a direct physical connection.
+- **Session and policy:** AMF → SMF; PCF supplies access/session policy, and SMF installs UPF rules.
+- **User traffic:** UE ↔ gNB ↔ UPF ↔ DN. AMF, SMF, and the service-based interfaces (SBI) do not forward user payload.
+- **Hub integration:** the dotted policy input is operator-defined, **not a standardized 3GPP interface**.
 
-**Security Hub observation and enforcement:** collect authorized NF/API security events, device-attestation results where supported, and user-plane anomaly/usage telemetry through operator-defined management and analytics integrations (not all shown). Feed risk decisions into policy and admission controls through supported integration points; PCF/SMF and UPF remain responsible for standard policy/session enforcement. Protect SBI with authenticated, authorized service access, TLS and applicable OAuth 2.0 controls; protect N2/N3/N4 transport according to trust boundaries, restrict exposure through NEF, and isolate slices and management access. Do not export subscriber keys or raw authentication vectors to the Hub; minimize identity and traffic metadata.
+**Function names:** UE — User Equipment; AMF — Access and Mobility Management Function; SMF — Session Management Function; PCF — Policy Control Function; UPF — User Plane Function; DN — Data Network.
+
+#### Authentication, discovery, and supporting services
+
+```mermaid
+flowchart TB
+    subgraph Consumers5G["Core functions from the access/session view"]
+        AMFs["AMF"]
+        SMFs["SMF"]
+        PCFs["PCF"]
+    end
+
+    subgraph Identity5G["Authentication and subscriber data"]
+        AUSF["AUSF<br/>Authentication"]
+        UDM["UDM<br/>Subscriber data"]
+        UDR["UDR<br/>Data repository"]
+        AUSF <-->|"N13: auth support"| UDM
+        UDM <-->|"N35: data access"| UDR
+    end
+
+    subgraph Support5G["Discovery, slicing, and charging"]
+        NRF["NRF<br/>NF discovery"]
+        NSSF["NSSF<br/>Slice selection"]
+        CHF["CHF<br/>Charging"]
+    end
+
+    subgraph Exposure5G["Application exposure"]
+        AF5["AF<br/>Application"]
+        NEF["NEF<br/>Controlled exposure"]
+        AF5 <-->|"Authorized exposure"| NEF
+    end
+
+    AMFs <-->|"N12: authentication"| AUSF
+    AMFs <-->|"N8: subscription"| UDM
+    SMFs <-->|"N10: session data"| UDM
+    PCFs <-->|"N36: policy data"| UDR
+    NEF <-->|"N37: data access"| UDR
+    AMFs <-->|"N22: slice selection"| NSSF
+    AMFs <-->|"Nnrf: discovery"| NRF
+    SMFs <-->|"Nchf: charging"| CHF
+    AF5 <-->|"N5: trusted AF policy"| PCFs
+```
+
+*5G SA supporting-services view: authentication, subscriber data, slice selection, discovery, charging, and application exposure.*
+
+- **Authentication:** AMF → AUSF → UDM; device posture supplements subscriber authentication.
+- **Discovery:** the AMF–NRF link is representative; NFs register and discover authorized services through NRF.
+- **Applications:** trusted AFs can use N5; external/untrusted AF access is mediated by NEF with authorization and filtering.
+
+**Function names:** AUSF — Authentication Server Function; UDM — Unified Data Management; UDR — Unified Data Repository; NRF — Network Repository Function; NSSF — Network Slice Selection Function; CHF — Charging Function; AF — Application Function; NEF — Network Exposure Function.
+
+**SBI routing:** NF consumers invoke producer services directly or indirectly through an optional Service Communication Proxy (SCP), according to the deployment model. There is no extra network function or mandatory central bus implied by these views, and not every NF communicates with every other NF.
+
+Producer API names are **Namf, Nsmf, Nnssf, Nnrf, Nausf, Nudm, Npcf, Nudr, Nnef, and Nchf**. Reference-point labels in the diagrams identify key NF relationships; the flow details below pair them with the relevant APIs.
+
+#### 5G SA flow details
+
+##### Discovery and slice selection
+
+NFs register profiles and service availability with the NRF and discover authorized producers using **Nnrf**. The AMF consults the NSSF using **N22 / Nnssf** for slice selection; subscription, availability, and operator policy constrain the allowed slices.
+
+##### Registration and authentication
+
+UE sends a NAS Registration Request over **N1**, relayed by the gNB over **N2 (NGAP / SCTP)**. The AMF coordinates identity, authentication, NAS security, subscription checks, and registration acceptance; **N8 / Nudm** supports access to UDM registration/subscription services.
+
+AMF invokes AUSF over **N12 / Nausf**; AUSF uses UDM over **N13 / Nudm** for authentication support. UDM's authentication credential processing function (ARPF) handles home-network credentials.
+
+**5G-AKA or EAP-AKA'**, as applicable, establishes authenticated access and key material. NAS and access-stratum security are activated in their respective procedures. Device posture does not replace this process.
+
+##### PDU session establishment
+
+UE requests a PDU session through AMF; AMF invokes SMF over **N11 / Nsmf**. SMF obtains session subscription data through **N10 / Nudm**, selects a UPF, and establishes **N4 / PFCP** rules.
+
+N1/N2 session signaling configures UE and gNB resources and N3 tunnel information before user traffic is forwarded.
+
+##### Policy, application influence, and charging
+
+- **Access and session policy:** AMF obtains access/mobility policy over **N15 / Npcf**; SMF obtains session policy over **N7 / Npcf**.
+- **Repository access:** PCF uses **N36 / Nudr**, UDM uses **N35 / Nudr**, and NEF can use **N37 / Nudr** for authorized repository access.
+- **Application influence:** a trusted AF can use **N5** toward PCF; external/untrusted AF access is mediated by NEF with authorization and filtering.
+- **Charging:** SMF exchanges charging requests and usage information with CHF over **Nchf**. UPF usage reporting reaches SMF over N4; charging can affect session handling according to operator policy.
+
+##### User-plane forwarding and lifecycle
+
+**UE ↔ gNB ↔ UPF ↔ DN** uses Uu, **N3 / GTP-U**, and **N6**. SMF programs packet detection, forwarding, QoS enforcement, and usage reporting in UPF over N4; multiple UPFs may add **N9 / GTP-U** links (not shown).
+
+Mobility updates tunnels, and session release removes the associated resources and forwarding state. AMF, SMF, and the SBI are not in the user-data path.
+
+#### Security Hub observation and enforcement in 5G
+
+- **Observe:** collect authorized NF/API security events, device-attestation results where supported, and user-plane anomaly/usage telemetry through operator-defined management and analytics integrations (not all shown).
+- **Enforce:** feed risk decisions into policy and admission controls through supported integration points. PCF/SMF and UPF remain responsible for standard policy/session enforcement.
+- **Protect interfaces:** protect SBI with authenticated, authorized service access, TLS and applicable OAuth 2.0 controls. Protect N2/N3/N4 transport according to trust boundaries, restrict exposure through NEF, and isolate slices and management access.
+- **Minimize sensitive data:** do not export subscriber keys or raw authentication vectors to the Hub; minimize identity and traffic metadata.
 
 ### 4G/LTE EPC Core network
+
+#### Attach, bearers, IMS, and user traffic
 
 ```mermaid
 flowchart TB
     subgraph Access4G["Device and E-UTRAN"]
-        UE4["UE - User Equipment"]
-        eNB["eNodeB - LTE base station"]
-        UE4 <-->|"LTE-Uu - radio"| eNB
+        UE4["UE<br/>Device"]
+        eNB["eNodeB<br/>LTE base station"]
+        UE4 <-->|"LTE-Uu: radio"| eNB
     end
 
-    subgraph EPC["Evolved Packet Core"]
-        MME["MME - Mobility Management Entity"]
-        HSS["HSS - Home Subscriber Server"]
-        SGW["SGW - Serving Gateway"]
-        PGW["PGW - PDN Gateway"]
-        PCRF["PCRF - Policy and Charging Rules"]
-        MME <-->|"S6a - Diameter authentication and subscription"| HSS
-        MME <-->|"S11 - GTPv2-C bearer control"| SGW
-        SGW <-->|"S5 - GTPv2-C control and GTP-U data"| PGW
-        PCRF <-->|"Gx - Diameter policy and charging rules"| PGW
+    subgraph Control4G["EPC control and policy"]
+        MME["MME<br/>Mobility and attach"]
+        HSS["HSS<br/>Subscriber and auth data"]
+        PCRF["PCRF<br/>Policy and charging"]
+        MME <-->|"S6a: authentication"| HSS
     end
 
-    UE4 -.->|"Logical NAS signaling via eNodeB"| MME
-    eNB <-->|"S1-MME - S1AP / SCTP"| MME
-    eNB <-->|"S1-U - GTP-U user traffic"| SGW
-    DN4["External PDN - Internet or enterprise"]
-    IMS["IMS - IP Multimedia Subsystem, including P-CSCF"]
-    PGW <-->|"SGi - IP data"| DN4
-    PGW <-->|"SGi - IMS PDN connectivity"| IMS
-    IMS <-->|"Rx - P-CSCF as AF, media policy"| PCRF
-    IMS <-->|"Cx - I-CSCF / S-CSCF subscriber services"| HSS
-    Hub4["Proposed Security Hub - posture, risk, audit"]
-    Hub4 -.->|"Operator-defined policy integration - not a 3GPP interface"| PCRF
+    subgraph Gateways4G["EPC gateways"]
+        SGW["SGW<br/>Serving gateway"]
+        PGW["PGW<br/>PDN gateway / PCEF"]
+        SGW <-->|"S5: control + data"| PGW
+    end
+
+    subgraph Services4G["External networks and services"]
+        DN4["PDN<br/>Internet / enterprise"]
+        IMS["IMS<br/>Includes P-CSCF"]
+    end
+
+    UE4 -.->|"NAS: via eNodeB"| MME
+    eNB <-->|"S1-MME: attach signaling"| MME
+    MME <-->|"S11: bearer control"| SGW
+    eNB <-->|"S1-U: GTP-U data"| SGW
+    PCRF <-->|"Gx: policy rules"| PGW
+    PGW <-->|"SGi: IP data"| DN4
+    PGW <-->|"SGi: IMS connectivity"| IMS
+    IMS <-->|"Rx: media policy"| PCRF
+    IMS <-->|"Cx: subscriber services"| HSS
+    Hub4["Proposed Security Hub<br/>Posture / risk / audit"]
+    Hub4 -.->|"Proposed policy input"| PCRF
 ```
 
-This shows the GTP-based EPC option with integrated gateway control/user-plane functions. **S5** connects SGW and PGW within a PLMN; **S8** is the corresponding inter-PLMN reference point for applicable roaming deployments (not shown). IMS is an optional service domain reached through packet connectivity, not a mandatory hop for Internet traffic; its internal CSCF/media architecture is abbreviated.
+*4G/EPC view: MME handles attach, SGW/PGW provide packet connectivity, and PCRF supplies bearer policy. IMS is an optional service branch.*
 
-| Flow | Key signaling and outcome |
-| --- | --- |
-| EPS attach and location registration | UE sends a NAS Attach Request via eNodeB and **S1-MME** to MME. MME coordinates identity, security, and location registration with HSS over **S6a**; subscription and APN authorization determine permitted packet-data access. |
-| Authentication and keys | MME retrieves authentication vectors from HSS over S6a and conducts **EPS-AKA** with UE. The resulting key hierarchy supports NAS security between UE/MME and access-stratum security between UE/eNodeB. The Hub's posture checks supplement, but do not replace, subscriber authentication. |
-| PDN connection and default bearer | Typically alongside initial attach, MME selects SGW/PGW and sends a Create Session request over **S11**; SGW forwards it over **S5** to PGW. PGW allocates the UE's PDN address and obtains applicable policy. MME/eNodeB establish the radio and S1 bearer resources, and S11 bearer updates convey tunnel endpoints; Attach Accept/default EPS bearer activation completes connectivity. |
-| Policy and dedicated bearers | PCRF supplies policy and charging-control rules over **Gx** to the policy and charging enforcement function (PCEF) in PGW. When authorized QoS needs a dedicated bearer, PGW initiates bearer creation via **S5 → SGW → S11 → MME → S1-MME → eNodeB**, with NAS bearer signaling to UE. |
-| IMS voice and multimedia | UE obtains IMS PDN connectivity, then performs SIP registration through P-CSCF toward the IMS core. IMS authentication/subscriber services use **Cx** between I-CSCF/S-CSCF and HSS, distinct from EPS-AKA. P-CSCF supplies media-session requirements over **Rx** to PCRF; Gx rules can trigger dedicated bearers for VoLTE media. SIP and media use packet bearers, not MME's signaling path. |
-| User-plane forwarding and lifecycle | **UE ↔ eNodeB ↔ SGW ↔ PGW ↔ external PDN/IMS** uses LTE-Uu, **S1-U / GTP-U**, **S5 / GTP-U**, and **SGi / IP**. SGW anchors access mobility; PGW provides PDN connectivity and policy enforcement. Handover/path-switch procedures update tunnels, and detach/PDN disconnection releases bearers and gateway state. MME, HSS, and PCRF do not forward user payload. |
+- **Attach and authentication:** UE → eNodeB → MME; MME obtains authentication and subscription data from HSS.
+- **Bearers and policy:** MME controls bearer setup through SGW/PGW; PCRF supplies rules to PGW.
+- **User traffic:** UE ↔ eNodeB ↔ SGW ↔ PGW ↔ external PDN or IMS. MME, HSS, and PCRF do not forward user payload.
+- **IMS:** Rx carries P-CSCF media-policy requirements; Cx connects I-CSCF/S-CSCF subscriber services to HSS.
+- **Hub integration:** the dotted policy input is operator-defined, **not a standardized 3GPP interface**.
 
-**Security Hub observation and enforcement:** correlate authorized MME/HSS authentication events, Diameter and GTP signaling anomalies, gateway telemetry, and IMS events. Apply risk decisions through operator-supported admission and PCRF/PCEF policy integrations; do not insert the Hub as an undocumented S1/S6a/Gx intermediary. Filter and rate-limit Diameter/GTP at trust boundaries, secure transport and administrative access, segment control/user/IMS domains, and protect subscriber identifiers and key material. LTE radio user-plane protection is not equivalent to end-to-end application protection; apply appropriate transport/application security beyond the radio link.
+**Function names:** MME — Mobility Management Entity; HSS — Home Subscriber Server; SGW — Serving Gateway; PGW — PDN Gateway; PDN — Packet Data Network; PCRF — Policy and Charging Rules Function; PCEF — Policy and Charging Enforcement Function; IMS — IP Multimedia Subsystem; P-CSCF — Proxy Call Session Control Function.
 
-For procedure and security detail, use the applicable releases of **3GPP TS 23.501, 23.502, and 33.501** for 5GS; **TS 23.401, 23.203, and 33.401** for EPC and policy control; and **TS 23.228 and 33.203** for IMS. The Hub integrations above are proposal-specific and need deployment-specific threat modeling and assurance evidence.
+This shows the **GTP-based EPC option with integrated gateway control/user-plane functions**. S5 connects SGW and PGW within a PLMN; **S8** is the corresponding inter-PLMN reference point for applicable roaming deployments (not shown).
+
+IMS is an optional service domain reached through packet connectivity, not a mandatory hop for Internet traffic. Its internal CSCF/media architecture is abbreviated.
+
+#### EPC flow details
+
+##### EPS attach and authentication
+
+UE sends a NAS Attach Request via eNodeB and **S1-MME (S1AP / SCTP)** to MME. MME coordinates identity, security, and location registration with HSS over **S6a / Diameter**; subscription and APN authorization determine permitted packet-data access.
+
+MME retrieves authentication vectors from HSS over S6a and conducts **EPS-AKA** with UE. The resulting key hierarchy supports NAS security between UE/MME and access-stratum security between UE/eNodeB.
+
+The Hub's posture checks supplement, but do not replace, subscriber authentication.
+
+##### PDN connection and default bearer
+
+Typically alongside initial attach, MME selects SGW/PGW and sends a Create Session request over **S11 / GTPv2-C**; SGW forwards it over **S5 / GTPv2-C** to PGW. PGW allocates the UE's PDN address and obtains applicable policy.
+
+MME/eNodeB establish the radio and S1 bearer resources, and S11 bearer updates convey tunnel endpoints. Attach Accept/default EPS bearer activation completes connectivity.
+
+##### Policy and dedicated bearers
+
+PCRF supplies policy and charging-control rules over **Gx / Diameter** to the PCEF in PGW. When authorized QoS needs a dedicated bearer, PGW initiates bearer creation along this control path:
+
+**PGW → S5 → SGW → S11 → MME → S1-MME → eNodeB**, with NAS bearer signaling to UE.
+
+##### IMS voice and multimedia
+
+UE obtains IMS PDN connectivity, then performs SIP registration through P-CSCF toward the IMS core. IMS authentication/subscriber services use **Cx** between I-CSCF/S-CSCF and HSS, distinct from EPS-AKA.
+
+P-CSCF supplies media-session requirements over **Rx / Diameter** to PCRF; Gx rules can trigger dedicated bearers for VoLTE media. SIP and media use packet bearers, not MME's signaling path.
+
+##### User-plane forwarding and lifecycle
+
+**UE ↔ eNodeB ↔ SGW ↔ PGW ↔ external PDN/IMS** uses LTE-Uu, **S1-U / GTP-U**, **S5 / GTP-U**, and **SGi / IP**. SGW anchors access mobility; PGW provides PDN connectivity and policy enforcement.
+
+Handover/path-switch procedures update tunnels, and detach/PDN disconnection releases bearers and gateway state. MME, HSS, and PCRF do not forward user payload.
+
+#### Security Hub observation and enforcement in EPC
+
+- **Observe:** correlate authorized MME/HSS authentication events, Diameter and GTP signaling anomalies, gateway telemetry, and IMS events.
+- **Enforce:** apply risk decisions through operator-supported admission and PCRF/PCEF policy integrations. Do not insert the Hub as an undocumented S1/S6a/Gx intermediary.
+- **Protect interfaces:** filter and rate-limit Diameter/GTP at trust boundaries, secure transport and administrative access, segment control/user/IMS domains, and protect subscriber identifiers and key material.
+- **Protect applications:** LTE radio user-plane protection is not equivalent to end-to-end application protection; apply appropriate transport/application security beyond the radio link.
+
+### Architecture references and scope
+
+For procedure and security detail, use the applicable releases of:
+
+- **5GS:** 3GPP TS 23.501, 23.502, and 33.501.
+- **EPC and policy control:** 3GPP TS 23.401, 23.203, and 33.401.
+- **IMS:** 3GPP TS 23.228 and 33.203.
+
+The Hub integrations above are proposal-specific and need deployment-specific threat modeling and assurance evidence.
 
 ## Zero-trust and adaptive security access
 
