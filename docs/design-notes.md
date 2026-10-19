@@ -14,9 +14,9 @@ Figure 1 in the reference paper is a scope overview, not a network topology. Thi
 flowchart LR
     Figure["5G core security topics"]
     SBA["Service-based architecture<br/>and Network Functions"]
-    Access["UE / NG-RAN connection</br>management<br/>and handover"]
+    Access["UE / NG-RAN</br>connection</br>management<br/>and handover"]
     Mechanisms["5G security mechanisms<br/>5G-AKA</br>• control plane</br>• user plane<br/>roaming</br> • non-roaming"]
-    CAPIF["Common API Framework<br/>and</br>API security"]
+    CAPIF["Common API</br>Framework<br/>and</br>API security"]
 
     Figure --> SBA
     Figure --> Access
