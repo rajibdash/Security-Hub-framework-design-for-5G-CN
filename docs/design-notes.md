@@ -6,6 +6,89 @@
 
 The Security Hub coordinates device-posture assessment, policy visibility, and security monitoring across a 5G core. It supplements—rather than replaces—subscriber authentication, authorization, and controls owned by each network function (NF). Keep it in the management/security plane, outside the user-data path; integrate through supported NF, platform, and operator-defined policy or telemetry interfaces. Hub integrations are design proposals, not standardized 3GPP interfaces.
 
+## Reference paper Figure 1 — security-topic overview
+
+Figure 1 in the reference paper is a scope overview, not a network topology. This Mermaid map preserves its four topic groups and color key; it does not imply Hub interfaces or replace the deployment views below.
+
+```mermaid
+flowchart LR
+    Figure["Figure 1<br/>5G core security topics"]
+    SBA["Service-based architecture<br/>and Network Functions"]
+    Access["UE / NG-RAN connection management<br/>and handover"]
+    Mechanisms["5G security mechanisms<br/>5G-AKA • control plane • user plane<br/>roaming • non-roaming"]
+    CAPIF["Common API Framework<br/>and API security"]
+
+    Figure --> SBA
+    Figure --> Access
+    Figure --> Mechanisms
+    Figure --> CAPIF
+
+    classDef sba fill:#f8d7da,stroke:#a33
+    classDef access fill:#dbeafe,stroke:#357
+    classDef mechanisms fill:#d9ead3,stroke:#385
+    classDef capif fill:#fce5cd,stroke:#a63
+    class SBA sba
+    class Access access
+    class Mechanisms mechanisms
+    class CAPIF capif
+```
+
+*The paper's legend associates red with SBA/NFs, blue with UE and NG-RAN connection management, green with security mechanisms, and orange with CAPIF.*
+
+## Hub placement, trust boundaries, and interaction
+
+```mermaid
+flowchart LR
+    subgraph Access["UE / RAN trust boundary"]
+        UE["UE"]
+        RAN["gNB"]
+        UE <-->|"Radio"| RAN
+    end
+
+    subgraph Core["5G core trust boundary"]
+        AMF["AMF"]
+        AUSF["AUSF"]
+        UDM["UDM"]
+        PCF["PCF"]
+        SMF["SMF"]
+        UPF["UPF"]
+        NRF["NRF"]
+        NEF["NEF"]
+        AMF <-->|"Subscriber authentication"| AUSF
+        AUSF <-->|"Authentication support"| UDM
+        AMF <-->|"Access policy"| PCF
+        SMF <-->|"Session policy"| PCF
+    end
+
+    subgraph Operator["Operator platform / management boundary"]
+        Platform["Orchestration and<br/>attestation services"]
+    end
+
+    subgraph HubBoundary["Separate security plane"]
+        Hub["Security Hub<br/>Posture • risk • audit"]
+        PEP["Operator-owned policy /<br/>admission enforcement points"]
+        Hub -.->|"Scoped decision input"| PEP
+    end
+
+    App["External application"]
+    DN["Data network"]
+    UE -.->|"NAS via RAN"| AMF
+    RAN -->|"User plane"| UPF
+    SMF -->|"Session control"| UPF
+    UPF --> DN
+    App -->|"Authorized exposure"| NEF
+    AMF -.->|"Authorized outcomes / events"| Hub
+    SMF -.->|"Policy / session events"| Hub
+    NRF -.->|"NF identity / discovery events"| Hub
+    Platform -.->|"Posture evidence where available"| Hub
+    PEP -.-> AMF
+    PEP -.-> PCF
+    PEP -.-> SMF
+    PEP -.-> NEF
+```
+
+Subscriber authentication remains the UE–AMF/AUSF/UDM procedure. Hub posture and risk evaluation is a separate input to supported admission or policy controls; the Hub does not handle subscriber keys or authentication vectors. Dotted Hub links are illustrative, operator-defined integrations. User traffic continues through the RAN, UPF, and data network, never through the Hub.
+
 ## Runtime components
 
 - **Integration adapters** receive events and policy context from NFs, gateways, and orchestration systems. Use versioned adapters so NF-specific details do not leak into the core policy model.
@@ -49,6 +132,17 @@ When this draft is reviewed for possible README integration, include implementat
 - Authentication and authorization flow, distinguishing subscriber authentication from NF/client and device-posture checks.
 - The slice-aware enforcement path from context and policy decision to the enforcing NF.
 - The telemetry-to-detection pipeline, including minimization, correlation, alerting, and audit storage.
+
+## Other repository design diagrams
+
+The complete design document (`docs/README.md`) contains additional views whose distinctions should be retained when implementing or expanding these notes:
+
+| Existing design view | Design detail to retain |
+| --- | --- |
+| 5G SA access/session and supporting-service diagrams (Diagrams 1–3) | Separate user traffic from control/SBI paths; include authentication, discovery, slice selection, and optional SMSF / 5G-EIR functions when needed. |
+| 5G Hub observation/enforcement and EPC views | Observe authorized events and enforce through supported NF or gateway controls. EPS-AKA via MME/HSS remains distinct from Hub posture checks. |
+| EPC-anchored EN-DC and mission-critical guidance | EN-DC adds an NR leg but does not make EPC access 5G-SA authentication; bearer paths are deployment-dependent, and service security needs its own endpoints and controls. |
+| ZTA/ZTNA layout and 5G attack-boundary diagram (Diagram 5) | Keep privileged operator access on the management path, separate from user traffic; correlate risk with NF, interface, plane, slice, and evidence confidence. |
 
 ## Reference
 
