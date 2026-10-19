@@ -1,6 +1,6 @@
 # Security Hub framework design for 5G core networks (draft)
 
-This repository proposes a Network Security Hub for assessing and clearing devices before they access a 5G core network. Device cryptographic identification is one input to access decisions.
+This repository proposes a __Network Security Hub(like MCNH)__ for assessing and clearing devices before they access a 5G Core network. __Device/Agent cryptographic identification__ is one input to access decisions.
 It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy.
 
 ## Documentation
