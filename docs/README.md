@@ -756,5 +756,5 @@ and organizational security policies.
 **Source:** S. T. Aiello, B. P. Rimal, F. P. Sheldon, and Y. Wang, “Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies,” *Journal of Cybersecurity and Privacy*.
 
 ## Disclaimer
-* *All opinions are my own*
+*All opinions are my own and AI generated as well*
   
