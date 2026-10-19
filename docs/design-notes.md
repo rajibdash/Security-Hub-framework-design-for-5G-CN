@@ -15,8 +15,8 @@ flowchart LR
     Figure["Figure 1<br/>5G core security topics"]
     SBA["Service-based architecture<br/>and Network Functions"]
     Access["UE / NG-RAN connection management<br/>and handover"]
-    Mechanisms["5G security mechanisms<br/>5G-AKA • control plane • user plane<br/>roaming • non-roaming"]
-    CAPIF["Common API Framework<br/>and API security"]
+    Mechanisms["5G security mechanisms<br/>5G-AKA</br>• control plane</br>• user plane<br/>roaming</br> • non-roaming"]
+    CAPIF["Common API Framework<br/>and</br>API security"]
 
     Figure --> SBA
     Figure --> Access
