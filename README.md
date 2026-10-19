@@ -30,3 +30,4 @@ Diagrams remain alongside their explanations in the design document; no separate
 - [Next-Generation Security in the 6G Era: The Role of AI in Safeguarding Future Networks](references/Next-Generation_Security_in_the_6G_Era_The_Role_of_AI_in_Safeguarding_Future_Networks.pdf)
 - [Security Vulnerabilities in 5G Control and User Planes](references/Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf)
 - https://github.com/prajithparan/AI-Boosted-5G-Advanced-Core-and-Charging-R19
+- https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/
