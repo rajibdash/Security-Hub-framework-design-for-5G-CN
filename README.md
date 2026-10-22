@@ -3,6 +3,19 @@
 This repository proposes a __Network Security Hub(like MCNH)__ for assessing and clearing devices before they access a 5G Core network. __Device/Agent cryptographic identification__ is one input to access decisions.
 It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy.
 
+## Background
+For a Mission Critical Communications Hub which heavily serves public safety, government, and high-resilience infrastructure cybersecurity specifications are governed by rigid or strict telecom and cloud native frameworks. In a modern architecture (specifically 3GPP 5G SA, which forms the backbone of critical hubs), security is split between the distributed Radio Access Network (RAN) and the cloud native Core Network (5GC).
+The definitive technical specifications and security standards required for both domains are outlined below.
+
+**Core Standardization Frameworks**
+
+Before deep diving into domain specific rules, every architect must design against these foundational specifications:
+* 3GPP TS 33.501: The absolute baseline bible for 5G Security Architecture and all procedures.
+* GSMA/3GPP NESAS (Network Equipment Security Assurance Scheme): Defines security lifetimes, secure coding practices, and independent lab level auditing for telecom hardware/software.
+* O-RAN ALLIANCE WG11: Governs cybersecurity specifications specifically for Open RAN components (CU, DU, RIC).
+* ETSI ISG NFV SEC: Establishes security architecture specs for virtualized network functions (VNFs/CNFs).
+
+
 ## Documentation
 
 The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
