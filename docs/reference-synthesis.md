@@ -21,14 +21,15 @@ The PDFs cover different subjects and have different levels of authority. Standa
 | Design area | Considerations derived from the references |
 | --- | --- |
 | Device identity and posture | Use lifecycle-managed cryptographic identities and certificate status; collect secure-boot, attestation, or endpoint posture signals only where the device can support them. Keep these signals supplementary to subscriber authentication and service authorization. |
-| Hub placement and enforcement | Use the Hub for risk, posture, telemetry, and auditable policy input through operator-defined integrations. Keep it out of the user-data path and avoid representing the integration as a standardized 3GPP interface. Enforcement belongs at the relevant network or service control point. |
-| 5G core and interfaces | Harden NF and SBI/API identities and authorization; protect management access; validate peer identity and state transitions on control interfaces such as N4/PFCP; apply signaling and API rate limits. Test these controls against the deployed 3GPP release and vendor implementation. |
+| Security Hub placement and enforcement | Use the Hub for risk, posture, telemetry, and auditable policy input through operator-defined integrations. Keep it out of the user-data path and avoid representing the integration as a standardized 3GPP interface. Enforcement belongs at the relevant network or service control point. |
+| 5G SA core and interfaces | Harden NF and SBI/API identities and authorization; protect management access; validate peer identity and state transitions on control interfaces such as N4/PFCP; apply signaling and API rate limits. Test these controls against the deployed 3GPP release and vendor implementation. |
 | User plane and slices | Improve UPF and user-plane anomaly visibility, assess amplification and denial-of-service exposure, and test isolation under contention. Logical slice separation should not be assumed to provide physical isolation or eliminate side-channel risk. |
 | Cloud-native platform and supply chain | Use trusted images, least-privilege workloads, admission and runtime controls, protected orchestration credentials, software inventory/provenance, vulnerability handling, and recovery testing. Treat shared infrastructure as a security boundary. |
 | Zero Trust and operations | Apply identity-aware, least-privilege, time-bounded access to Hub, telecom management, support, and workload resources. Protect privileged operations with strong authentication, role separation, monitoring, and auditable policy changes. |
 | Mission-critical service continuity | Include service criticality, latency budgets, and safety constraints in control selection. Test overload handling, priority treatment, redundancy, graceful degradation, and recovery without depending on an unavailable Hub. |
 | AI-enabled security | Establish ownership and integrity controls for models, training/reference data, prompts or inputs, and outputs. Evaluate drift, false positives, adversarial behavior, privacy, and human approval requirements before using model output to influence access decisions. |
 | Governance and evidence | Maintain a deployment-specific crosswalk from risks to controls and source clauses. Record scope, edition, rationale, owner, evidence, exceptions, remediation, and retest; do not treat a mapping or a standards target as certification. |
+| Incident(risk/predictive threat) reporting and management | TBD |
 
 ## Source-by-source summary
 
