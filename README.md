@@ -22,6 +22,7 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 
 The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
 
+- [Security reference synthesis for the 5G Security Hub](docs/reference-synthesis.md)
 - [Core network architectures and flows](docs/README.md#core-network-architectures-and-flows)
 - [Diagram 5: 5G reference architecture with representative attack boundaries](docs/README.md#diagram-5-5g-reference-architecture-with-representative-attack-boundaries)
 - [5G control- and user-plane vulnerability review](docs/README.md#5g-control--and-user-plane-vulnerability-review)
