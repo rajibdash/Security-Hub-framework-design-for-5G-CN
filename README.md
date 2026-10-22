@@ -46,3 +46,5 @@ Diagrams remain alongside their explanations in the design document; no separate
 - [Security Vulnerabilities in 5G Control and User Planes](references/Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf)
 - https://github.com/prajithparan/AI-Boosted-5G-Advanced-Core-and-Charging-R19
 - https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/
+- https://www.nist.gov/cyberframework
+  
