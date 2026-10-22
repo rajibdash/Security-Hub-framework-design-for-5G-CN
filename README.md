@@ -12,10 +12,12 @@ The definitive technical specifications and security standards required for both
 Before deep diving into domain specific rules, every architect must design against these foundational specifications:
 * 3GPP TS 33.501: The absolute baseline bible for 5G Security Architecture and all procedures.
 * GSMA/3GPP NESAS (Network Equipment Security Assurance Scheme): Defines security lifetimes, secure coding practices, and independent lab level auditing for telecom hardware/software.
-* O-RAN ALLIANCE WG11: Governs cybersecurity specifications specifically for Open RAN components (CU, DU, RIC).
+* O-RAN ALLIANCE WG11: Governs cybersecurity specifications specifically for Open RAN components (CU, DU, RIC). AI/ML Security specification.
 * ETSI ISG NFV SEC: Establishes security architecture specs for virtualized network functions (VNFs/CNFs).
 * NIST.SP.800-207: Zero Trust Architecture concepts and logical components.
-  
+
+__NOTE__: Security needs in terms of different layer such as Air Interface Cryptography (like NEA/NIA Ciphering), User Plane Protection (like PDCP termination), Fronthaul Security(IPSec, MACSec, TLS/X.509 certificate auth), Identity Privacy(SUCI generation), Edge Isolation(Harware Security Module/TEE(Trusted Execution Environment creation)).  
+
 ## Documentation
 
 The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
