@@ -1,7 +1,7 @@
 # Security Hub framework design for 5G core networks (draft)
 
 This repository proposes a __Network Security Hub(like MCNH)__ for assessing and clearing devices before they access a 5G Core network. __Device/Agent cryptographic identification__ is one input to access decisions.
-It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy.
+It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy. We need to leverage the full breadth of its capabilities to design and validate the system architecture, coordinate interfaces, lead large-scale testing programs, and implement rigorous security controls to protect critical information assets.
 
 ## Background
 For a Mission Critical Communications Hub which heavily serves public safety, government, and high-resilience infrastructure cybersecurity specifications are governed by rigid or strict telecom and cloud native frameworks. In a modern architecture (specifically 3GPP 5G SA, which forms the backbone of critical hubs), security is split between the distributed Radio Access Network (RAN) and the cloud native Core Network (5GC).
@@ -48,4 +48,5 @@ Diagrams remain alongside their explanations in the design document; no separate
 - https://github.com/prajithparan/AI-Boosted-5G-Advanced-Core-and-Charging-R19
 - https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/
 - https://www.nist.gov/cyberframework
+- https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
   
