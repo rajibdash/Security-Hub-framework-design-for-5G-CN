@@ -49,4 +49,5 @@ Diagrams remain alongside their explanations in the design document; no separate
 - https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/
 - https://www.nist.gov/cyberframework
 - https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
+- https://csrc.nist.gov/topics/applications/cybersecurity-framework
   
