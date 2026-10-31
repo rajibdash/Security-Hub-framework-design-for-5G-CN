@@ -46,8 +46,13 @@ Diagrams remain alongside their explanations in the design document; no separate
 - [Next-Generation Security in the 6G Era: The Role of AI in Safeguarding Future Networks](references/Next-Generation_Security_in_the_6G_Era_The_Role_of_AI_in_Safeguarding_Future_Networks.pdf)
 - [Security Vulnerabilities in 5G Control and User Planes](references/Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf)
 - https://github.com/prajithparan/AI-Boosted-5G-Advanced-Core-and-Charging-R19
-- https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/
+- https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/ 
 - https://www.nist.gov/cyberframework
 - https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
 - https://csrc.nist.gov/topics/applications/cybersecurity-framework
-  
+- TS 33.180: Security of the Mission Critical (MC) service. This is the core application-layer security document covering user authentication, key management server (KMS) integration, end-to-end encryption (E2EE), and media plane protection for all MCX services.
+- TS 33.179: Security of __Mission Critical Push-to-Talk (MCPTT)__ over 4G/LTE.
+- TS 33.501: Security architecture and procedures for the 5G System. This governs the underlying **network slice security**, **primary authentication (5G-AKA / EAP-TLS)**, and **air interface ciphering** that protects the mission-critical transport layer.
+- TS 33.210: 3GPP Network Domain Security (NDS) for **IP-based control planes**, securing backhaul routing networks via IPsec.
+- TS 22.289 / TR 23.790: Specifications defining the **Future Railway Mobile Communication System (FRMCS)**, adapting MCX standards for high-speed transit operations.
+- TS 33.129-1 / TS 33.129-2: **Security Assurance Specifications (SCAS)** ensuring the operational integrity of Lawful Interception functions within the network infrastructure.
