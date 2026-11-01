@@ -4,7 +4,7 @@ This document proposes a Network Security Hub for assessing and clearing devices
 Additionally, a **Device cryptographic identification** is necessary one input to access decisions. This Cryptograhic Identification is new way of mapping for device access and decision.  
 That means it does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy. All on-device agents will be gated by Security Hub to protect PS domain.
 
-**NOTE**: A cybersecurity perspective (such as looking at **bit-flipping attacks** on 5G/6G protocols or AI models or OTA waveform). I will make separate slides or md files for that. As per my understanding, bad actors could use a ‘bit flip’ attack to deceive AI systems (multi-Agentic system), causing chaos. How to prevent or degrade that kind of attack from cybercriminals...? 
+**NOTE**: A cybersecurity perspective (such as looking at **bit-flipping attacks** on 5G/6G protocols or AI models or OTA waveform which can corrupt the data). As per my understanding, bad actors could use a ‘bit flip’ attack to deceive or cheat an AI systems (multi-Agentic system), causing chaos. How to prevent or degrade that kind of attack from cybercriminals...? 
 
 ## Security technology recommendations
 
@@ -755,7 +755,7 @@ best practices (e.g., defense in depth, zero trust architecture, adaptive securi
 hardening in multiple network elements (e.g., Minimum Baseline Security Standard (MBSS) for hardening the configuration of telecom network elements) 
 and organizational security policies.
 
-**Source:** S. T. Aiello, B. P. Rimal, F. P. Sheldon, and Y. Wang, “Investigating Security Vulnerabilities in 5G Control and User Planes: Attack Patterns and Protection Strategies,” *Journal of Cybersecurity and Privacy*.
+- https://www.itbrew.com/topic/cybersecurity
 
 ## Disclaimer
 *All opinions are my own and AI generated as well*
