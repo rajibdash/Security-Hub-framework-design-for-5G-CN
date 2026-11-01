@@ -23,6 +23,7 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
 
 - [Security reference synthesis for the 5G Security Hub](docs/reference-synthesis.md)
+- [Agentic AI identity framework: design and implementation guide](docs/agentic-ai-identity-framework.md)
 - [Core network architectures and flows](docs/README.md#core-network-architectures-and-flows)
 - [Diagram 5: 5G reference architecture with representative attack boundaries](docs/README.md#diagram-5-5g-reference-architecture-with-representative-attack-boundaries)
 - [5G control- and user-plane vulnerability review](docs/README.md#5g-control--and-user-plane-vulnerability-review)
@@ -31,11 +32,14 @@ The [complete design document](docs/README.md) preserves the original README pro
 
 ```text
 .
-├── README.md       # Repository overview and navigation
+├── README.md
 ├── LICENSE
 ├── docs/
-│   └── README.md   # Complete design document and embedded diagrams
-└── references/     # Source PDFs
+│   ├── README.md                         # Complete design document and diagrams
+│   ├── agentic-ai-identity-framework.md  # Agent IAM design and implementation guide
+│   ├── design-notes.md
+│   └── reference-synthesis.md
+└── references/                            # Source PDFs
 ```
 
 Diagrams remain alongside their explanations in the design document; no separate `diagrams/` or `assets/` folder is needed for the current files.
@@ -45,11 +49,12 @@ Diagrams remain alongside their explanations in the design document; no separate
 - [Cybersecurity specification decision (2026-01)](references/20260217-SP-Cybersecurity-Spec-1.1-Decision-2026-01.pdf)
 - [Next-Generation Security in the 6G Era: The Role of AI in Safeguarding Future Networks](references/Next-Generation_Security_in_the_6G_Era_The_Role_of_AI_in_Safeguarding_Future_Networks.pdf)
 - [Security Vulnerabilities in 5G Control and User Planes](references/Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf)
+- [Novel Zero-Trust Identity Framework for Agentic AI](references/Novel%20Zero-Trust%20Identity%20Framework%20for%20Agentic%20AI.pdf)
 - https://github.com/prajithparan/AI-Boosted-5G-Advanced-Core-and-Charging-R19
 - https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/ 
 - https://www.nist.gov/cyberframework
-- https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
 - https://csrc.nist.gov/topics/applications/cybersecurity-framework
+- https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
 - TS 33.180: Security of the Mission Critical (MC) service. This is the core application-layer security document covering user authentication, key management server (KMS) integration, end-to-end encryption (E2EE), and media plane protection for all MCX services.
 - TS 33.179: Security of __Mission Critical Push-to-Talk (MCPTT)__ over 4G/LTE.
 - TS 33.501: Security architecture and procedures for the 5G System. This governs the underlying **network slice security**, **primary authentication (5G-AKA / EAP-TLS)**, and **air interface ciphering** that protects the mission-critical transport layer.
