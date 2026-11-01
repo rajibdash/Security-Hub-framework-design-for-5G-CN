@@ -32,11 +32,14 @@ The [complete design document](docs/README.md) preserves the original README pro
 
 ```text
 .
-├── README.md       # Repository overview and navigation
+├── README.md
 ├── LICENSE
 ├── docs/
-│   └── README.md   # Complete design document and embedded diagrams
-└── references/     # Source PDFs
+│   ├── README.md                         # Complete design document and diagrams
+│   ├── agentic-ai-identity-framework.md  # Agent IAM design and implementation guide
+│   ├── design-notes.md
+│   └── reference-synthesis.md
+└── references/                            # Source PDFs
 ```
 
 Diagrams remain alongside their explanations in the design document; no separate `diagrams/` or `assets/` folder is needed for the current files.
