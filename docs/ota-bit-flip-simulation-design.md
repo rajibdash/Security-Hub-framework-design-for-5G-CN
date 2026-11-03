@@ -1,28 +1,27 @@
 # Software design: Bit-flip simulation for 5G OTA waveforms
 
 **Status:** Implementation proposal, not an implemented simulator or a live RF
-attack demonstration. All experiments use synthetic data in an isolated software
-lab. No radio transmission, production credentials, or actuator control.
+attack demonstration here. All experiments use synthetic data in an isolated software
+lab. No RF/radio transmission, production credentials, or actuator control covered.
 
 **Audience:** Software designers implementing the experiment runner, packet
-mutation logic, NR/OAI adapter, and Security Hub telemetry integration.
+mutation logic, NR/OAI adapter, and Security Hub telemetry integration. No external
+stakeholders suggestions as input.
 
 **Design objective:** Determine when modifications of encrypted user-plane
 traffic become application-accepted data corruption, and separately measure
-how waveform impairments cause correction, packet loss, or corruption. Compare
-ciphering alone, user-plane integrity, and the paper's experimental shuffling.
+how __waveform impairments__ cause correction, packet loss, or corruption. Compare
+ciphering alone, user-plane integrity, and the paper's experimental shuffling information.
 
-**Reading path:** Sections 1-3 explain the paper and attack mechanics;
-4-8 define software contracts and executable algorithm examples; 9-12 define
+**Reading path:** Sections 1-3 explain the paper and attack mechanics.
+4-8 define software contracts and executable algorithm examples. 9-12 define
 execution, reporting, and implementation gates.
 
 ## 1. Source evidence and what this design adds
 
-Source: Joon Kim, Chengwei Duan, and Sandip Ray, *Bit-Flipping Attack Exploration
-and Countermeasure in 5G Network*, arXiv:2511.04882v1, 6 November 2025.
-The [repository PDF](../references/Bit-Flipping_Attack_Exploration_and_Countermeasure.pdf)
-is reviewed at commit `81fe413f1e5e4c3fae4dcfd160c6628cc3598f8b`,
-blob `bafcf89924fe1ed61e9b584d1c26662a1610e8e2`.
+Source: *Bit-Flipping Attack Exploration and Countermeasure in 5G Network*, arXiv:2511.04882v1, 6 November 2025.
+The [repository PDF](../references/Bit-Flipping_Attack_Exploration_and_Countermeasure.pdf) is reviewed at commit 
+`81fe413f1e5e4c3fae4dcfd160c6628cc3598f8b`, blob `bafcf89924fe1ed61e9b584d1c26662a1610e8e2`.
 
 The paper assumes an adversary can intercept a physical-layer signal, reconstruct
 PDCP ciphertext, modify selected bits, then re-encode and forward the result
