@@ -1,4 +1,4 @@
-# AI infusion in the 6G Core: detailed design
+# AI infusion in the 6G Core: Detailed design
 
 ## Purpose and status
 
