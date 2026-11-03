@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "security-hub-ai"
+version = "0.1.0"
+description = "Defensive, human-reviewed AI agents and anomaly detection for the 5G Security Hub design"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+security-hub-train-baseline = "security_hub.ml.train:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

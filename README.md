@@ -21,6 +21,7 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 ## Documentation
 
 - [AI infusion in the 6G Core: detailed design](docs/6g-core-ai-infusion.md) — a detailed, diagrammed design based on the supplied 6G Core AI Infusion presentation.
+- [AI agents and ML baseline implementation](agents/README.md) — runnable, defensive reference code for intent, placement, governance, inference, analysis, and model training.
 - The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
 
 - [Security reference synthesis for the 5G Security Hub](docs/reference-synthesis.md)
@@ -45,6 +46,14 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 │   ├── design-notes.md
 │   ├── ota-bit-flip-simulation-design.md  # Simulation contracts and worked examples
 │   └── reference-synthesis.md
+├── agents/
+│   └── README.md                         # AI agent and ML implementation guide
+├── src/security_hub/
+│   ├── agents/                           # Governance, intent, placement, inference and analysis
+│   └── ml/                               # Feature extraction, baseline detector and trainer
+├── tests/                                # Agent safety and ML tests
+├── examples/                             # Synthetic telemetry for local training
+├── pyproject.toml                        # Python package and CLI metadata
 └── references/                            # Source PDFs
 ```
 
