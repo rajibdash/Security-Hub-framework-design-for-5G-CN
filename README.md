@@ -20,7 +20,8 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 
 ## Documentation
 
-The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
+- [AI infusion in the 6G Core: detailed design](docs/6g-core-ai-infusion.md) — a detailed, diagrammed design based on the supplied 6G Core AI Infusion presentation.
+- The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
 
 - [Security reference synthesis for the 5G Security Hub](docs/reference-synthesis.md)
 - [Agentic AI identity framework: design and implementation guide](docs/agentic-ai-identity-framework.md)
@@ -61,7 +62,7 @@ Diagrams remain alongside their explanations in the design document; no separate
 - https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
 - TS 33.180: Security of the Mission Critical (MC) service. This is the core application-layer security document covering user authentication, key management server (KMS) integration, end-to-end encryption (E2EE), and media plane protection for all MCX services.
 - TS 33.179: Security of __Mission Critical Push-to-Talk (MCPTT)__ over 4G/LTE.
-- TS 33.501: Security architecture and procedures for the 5G System. This governs the underlying **network slice security**, **primary authentication (5G-AKA / EAP-TLS)**, and **air interface ciphering** that protects the mission-critical transport layer.
+- TS 33.501: 3GPP Security architecture and procedures for the 5G System. This governs **network slice security**, **primary authentication (5G-AKA / EAP-TLS)**, and **air interface ciphering** that protects the mission-critical transport layer.
 - TS 33.210: 3GPP Network Domain Security (NDS) for **IP-based control planes**, securing backhaul routing networks via IPsec.
 - TS 22.289 / TR 23.790: Specifications defining the **Future Railway Mobile Communication System (FRMCS)**, adapting MCX standards for high-speed transit operations.
 - TS 33.129-1 / TS 33.129-2: **Security Assurance Specifications (SCAS)** ensuring the operational integrity of Lawful Interception functions within the network infrastructure.
