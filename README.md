@@ -40,6 +40,7 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 ├── docs/
 │   ├── README.md                         # Complete design document and diagrams
 │   ├── 6g-access-stratum-security.md     # 6G AS-security notes and diagrams
+│   ├── 6g-core-ai-infusion.md            # AI integration architecture for the 6G Core
 │   ├── agentic-ai-identity-framework.md  # Agent IAM design and implementation guide
 │   ├── design-notes.md
 │   ├── ota-bit-flip-simulation-design.md  # Simulation contracts and worked examples
