@@ -79,5 +79,6 @@ Diagrams remain alongside their explanations in the design document. No separate
 - [Ericsson’s next-generation mission-critical networks](https://www.ericsson.com/en/industries/utilities?utm_medium=social_influencer&utm_source=int&utm_campaign=bnew_koustav_critnetw_20263010)
 - [Rogue AI practical](https://www.sweet.security/agent-security/rogue-ai-agents)
 - [Cheating/Lying AI agent](https://yoshuabengio.org/en/blog/why-are-ai-agents-lying-cheating-and-coordinating)
+- [ARTEX AI Tool](https://blog.talosintelligence.com/artex-and-beyond/)
 
   
