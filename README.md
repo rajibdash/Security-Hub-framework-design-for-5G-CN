@@ -4,6 +4,12 @@ This repository proposes a __Network Security Hub (like MCCNH = Mission Critical
 
 Again, how the network supports safety of teams, and automate processes. One question kept popping up. Are we ready for the next outage? Readiness starts with real-time visibility, resilient and secure connectivity, and the ability to keep people and critical operations connected when it matters most.
 
+The discussion comes here as cybersecurity experts increasingly examine how advanced AI models could accelerate vulnerability discovery and affect existing encryption systems.
+
+For businesses, the current situation reinforces the importance of monitoring __cryptographic risks__ with advanced AI models and preparing for the transition to post-quantum security standards asap.
+
+For example: news surfacing about an AI breakthrough poses an immediate practical threat to modern cryptography of RSA-2048.
+
 ## Background
 For a Mission Critical Communications Hub which heavily serves public safety, government, and high-resilience infrastructure cybersecurity specifications are governed by rigid or strict telecom and cloud native frameworks. In a modern architecture (specifically 3GPP 5G SA, which forms the backbone of critical hubs), security is split between the distributed Radio Access Network (RAN) and the cloud native Core Network (5GC).
 The definitive technical specifications and security standards required for both domains are outlined below.
