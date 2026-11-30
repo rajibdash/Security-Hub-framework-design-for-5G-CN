@@ -8,7 +8,7 @@ The discussion comes here as cybersecurity experts increasingly examine how adva
 
 For businesses, the current situation reinforces the importance of monitoring __cryptographic risks__ with advanced AI models and preparing for the transition to post-quantum security standards asap.
 
-__For example:__ news surfacing about an AI breakthrough poses an immediate practical threat to modern cryptography of RSA-2048. We know RSA-2048 is used in digital security systems, including some banking connections, website authentication, software updates and encrypted communications. A practical method for breaking RSA-2048 could have significant implications for cybersecurity and digital infrastructure.
+__For example:__ news surfacing about an AI breakthrough poses an immediate practical threat to modern cryptography of RSA-2048. We know RSA-2048 is used in digital security systems, including some banking connections, website authentication, software updates and encrypted communications. A practical and verified method for breaking RSA-2048 could have significant implications for cybersecurity and digital infrastructure.
 
 ## Background
 For a Mission Critical Communications Hub which heavily serves public safety, government, and high-resilience infrastructure cybersecurity specifications are governed by rigid or strict telecom and cloud native frameworks. In a modern architecture (specifically 3GPP 5G SA, which forms the backbone of critical hubs), security is split between the distributed Radio Access Network (RAN) and the cloud native Core Network (5GC).
