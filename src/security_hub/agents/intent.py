@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 from security_hub.agents.governance import GovernanceAgent
 from security_hub.agents.placement import PlacementPolicy
 from security_hub.models import (
