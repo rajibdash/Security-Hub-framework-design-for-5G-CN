@@ -2,6 +2,8 @@
 
 ### Author: Rajib Dash
 
+## Overview
+
 This repository proposes a __Network Security Hub (like MCCNH = Mission Critical Communication Network Hub)__ for assessing and clearing devices before they access a 5G Core network. __Device/Agent cryptographic identification__ is one input to access decisions. It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy. We need to leverage the full breadth of its capabilities to design and validate the system architecture, coordinate interfaces, lead large-scale testing programs, and implement rigorous security controls to protect critical information assets.
 
 Again, how the network supports safety of teams, and automate processes. One question kept popping up. Are we ready for the next outage? Readiness starts with real-time visibility, resilient and secure connectivity, and the ability to keep people and critical operations connected when it matters most.
@@ -13,19 +15,22 @@ For businesses, the current situation reinforces the importance of monitoring __
 __For example:__ news surfacing about an AI breakthrough poses an immediate practical threat to modern cryptography of __RSA-2048__. We know RSA-2048 is used in digital security systems, including some banking connections, website authentication, software updates and encrypted communications. A practical and verified method for breaking RSA-2048 could have significant implications for cybersecurity and digital infrastructure.
 
 ## Background
+
 For a Mission Critical Communications Hub which heavily serves public safety, government, and high-resilience infrastructure cybersecurity specifications are governed by rigid or strict telecom and cloud native frameworks. In a modern architecture (specifically 3GPP 5G SA, which forms the backbone of critical hubs), security is split between the distributed Radio Access Network (RAN) and the cloud native Core Network (5GC).
+
 The definitive technical specifications and security standards required for both domains are outlined below.
 
-**Core Standardization Frameworks**
+### Core Standardization Frameworks
 
 Before deep diving into domain specific rules, every architect must design against these foundational specifications:
-* 3GPP TS 33.501: The absolute baseline bible for 5G Security Architecture and all procedures.
-* GSMA/3GPP NESAS (Network Equipment Security Assurance Scheme): Defines security lifetimes, secure coding practices, and independent lab level auditing for telecom hardware/software.
-* O-RAN ALLIANCE WG11: Governs cybersecurity specifications specifically for Open RAN components (CU, DU, RIC). AI/ML Security specification.
-* ETSI ISG NFV SEC: Establishes security architecture specs for virtualized network functions (VNFs/CNFs).
-* NIST.SP.800-207: Zero Trust Architecture concepts and logical components.
 
-__NOTE__: Security needs in terms of different layer such as Air Interface Cryptography (like NEA/NIA Ciphering), User Plane Protection (like PDCP termination), Fronthaul Security(IPSec, MACSec, TLS/X.509 certificate auth), Identity Privacy(SUCI generation), Edge Isolation(Harware Security Module/TEE(Trusted Execution Environment creation)).  
+- 3GPP TS 33.501: The absolute baseline bible for 5G Security Architecture and all procedures.
+- GSMA/3GPP NESAS (Network Equipment Security Assurance Scheme): Defines security lifetimes, secure coding practices, and independent lab level auditing for telecom hardware/software.
+- O-RAN ALLIANCE WG11: Governs cybersecurity specifications specifically for Open RAN components (CU, DU, RIC). AI/ML Security specification.
+- ETSI ISG NFV SEC: Establishes security architecture specs for virtualized network functions (VNFs/CNFs).
+- NIST.SP.800-207: Zero Trust Architecture concepts and logical components.
+
+> __NOTE__: Security needs in terms of different layer such as Air Interface Cryptography (like NEA/NIA Ciphering), User Plane Protection (like PDCP termination), Fronthaul Security(IPSec, MACSec, TLS/X.509 certificate auth), Identity Privacy(SUCI generation), Edge Isolation(Harware Security Module/TEE(Trusted Execution Environment creation)).
 
 ## Documentation
 
@@ -110,24 +115,33 @@ Diagrams remain alongside their explanations in the design document. No separate
 
 ## Reference material
 
+### Repository references
+
 - [Cybersecurity specification decision (2026-01)](references/20260217-SP-Cybersecurity-Spec-1.1-Decision-2026-01.pdf)
 - [Next-Generation Security in the 6G Era: The Role of AI in Safeguarding Future Networks](references/Next-Generation_Security_in_the_6G_Era_The_Role_of_AI_in_Safeguarding_Future_Networks.pdf)
 - [Security Vulnerabilities in 5G Control and User Planes](references/Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf)
 - [Novel Zero-Trust Identity Framework for Agentic AI](references/Novel%20Zero-Trust%20Identity%20Framework%20for%20Agentic%20AI.pdf)
+
+### External references
+
 - https://github.com/prajithparan/AI-Boosted-5G-Advanced-Core-and-Charging-R19
 - https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/ 
 - https://www.nist.gov/cyberframework
 - https://csrc.nist.gov/topics/applications/cybersecurity-framework
 - https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
+
+### Mission-critical security standards
+
 - TS 33.180: Security of the Mission Critical (MC) service. This is the core application-layer security document covering user authentication, key management server (KMS) integration, end-to-end encryption (E2EE), and media plane protection for all MCX services.
 - TS 33.179: Security of __Mission Critical Push-to-Talk (MCPTT)__ over 4G/LTE.
 - TS 33.501: 3GPP Security architecture and procedures for the 5G System. This governs **network slice security**, **primary authentication (5G-AKA / EAP-TLS)**, and **air interface ciphering** that protects the mission-critical transport layer.
 - TS 33.210: 3GPP Network Domain Security (NDS) for **IP-based control planes**, securing backhaul routing networks via IPsec.
 - TS 22.289 / TR 23.790: Specifications defining the **Future Railway Mobile Communication System (FRMCS)**, adapting MCX standards for high-speed transit operations.
 - TS 33.129-1 / TS 33.129-2: **Security Assurance Specifications (SCAS)** ensuring the operational integrity of Lawful Interception functions within the network infrastructure.
+
+### Additional industry and AI security resources
+
 - [Ericsson’s next-generation mission-critical networks](https://www.ericsson.com/en/industries/utilities?utm_medium=social_influencer&utm_source=int&utm_campaign=bnew_koustav_critnetw_20263010)
 - [Rogue AI practical](https://www.sweet.security/agent-security/rogue-ai-agents)
 - [Cheating/Lying AI agent](https://yoshuabengio.org/en/blog/why-are-ai-agents-lying-cheating-and-coordinating)
 - [ARTEX AI Tool](https://blog.talosintelligence.com/artex-and-beyond/)
-
-  
