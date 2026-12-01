@@ -22,7 +22,7 @@ The definitive technical specifications and security standards required for both
 
 ### Core Standardization Frameworks
 
-Before deep diving into domain specific rules, every architect must design against these foundational specifications:
+Before deep diving into domain specific rules, every Cyber architect must design against these foundational specifications:
 
 - 3GPP TS 33.501: The absolute baseline bible for 5G Security Architecture and all procedures.
 - GSMA/3GPP NESAS (Network Equipment Security Assurance Scheme): Defines security lifetimes, secure coding practices, and independent lab level auditing for telecom hardware/software.
