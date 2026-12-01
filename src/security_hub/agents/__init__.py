@@ -4,6 +4,7 @@ from .governance import GovernanceAgent
 from .intent import IntentCoordinatorAgent
 from .local_inference import LocalInferenceAgent
 from .network_analysis import NetworkAnalysisAgent
+from .ota_simulation import OtaSimulationAnalysisAgent
 from .placement import PlacementPolicy
 from .translator import CapabilityTranslatorAgent
 
@@ -13,5 +14,6 @@ __all__ = [
     "IntentCoordinatorAgent",
     "LocalInferenceAgent",
     "NetworkAnalysisAgent",
+    "OtaSimulationAnalysisAgent",
     "PlacementPolicy",
 ]

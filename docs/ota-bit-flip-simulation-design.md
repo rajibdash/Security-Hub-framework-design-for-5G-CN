@@ -972,3 +972,43 @@ silently to a packet model.
   not additional documents reviewed for this PDF-derived guide.
 - UDP/checksum implementation targets: RFC 768, RFC 1071; IPv4: RFC 791.
   The examples specify their own narrow, testable packet profile.
+
+## 13. Phase-one implementation and validation notes
+
+This section is additive implementation status for this design; it does not
+change the earlier requirements or examples.
+
+The repository now includes an isolated `packet_model` implementation under
+`src/security_hub/simulation/ota/`. It covers the 40-byte IPv4/UDP/float32
+fixture, checksum vectors, aligned and random synthetic mutations, PDCP-header
+mapping, HMAC-derived arithmetic protection fixtures, a keyed bit permutation,
+NIA-style deterministic tamper rejection, one-final-disposition ledger,
+explicit denominators, Wilson intervals, local JSON reports, and sanitized
+`lab.ota_simulation.completed.v1` export records. The adapter never opens a
+socket, addresses a radio, or implements NEA, NIA, OAI, or NR PHY coding.
+
+`nr_loopback`, `oai_integration`, waveform injection, and
+`cipher_app_auth` are intentionally rejected by the packet-model capability
+validator rather than silently falling back. Their contracts and acceptance
+gates remain the required implementation targets for a separately pinned stack
+and radio fixture.
+
+The committed model artifact is
+`models/ota-simulation-anomaly-v1.json`. It is a dependency-free robust-z
+baseline trained on 320 deterministic synthetic nominal runs and validated on
+240 held-out rows (120 nominal and 120 review cases). The recorded held-out
+result is recall `1.0` and false-positive rate `0.0167`, within the configured
+gates of at least `0.95` recall and at most `0.05` false-positive rate. The
+artifact records its dataset version, seed, SHA-256 digest, and validation
+result; `OtaSimulationAnalysisAgent` refuses to use an unvalidated artifact and
+cannot emit executable actions.
+
+The model is specific to aggregate synthetic `packet_model` outcomes. It is
+not trained on production traffic, does not identify attackers, does not prove
+cryptographic security, and must not drive admission, quarantine, or network
+policy. Reproduce the committed artifact with
+`python -m security_hub.ml.ota_train models/ota-simulation-anomaly-v1.json`.
+Run the isolated example with
+`security-hub-run-ota examples/ota_packet_scenario.json --demo-context
+--no-pacing`; the demo context is deliberately marked as a non-secret arithmetic
+fixture.

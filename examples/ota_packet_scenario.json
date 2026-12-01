@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "scenario_id": "ul-checksum-pair-cipher-only-v1",
+  "tier": "packet_model",
+  "mode": "controlled_mutation",
+  "traffic": {
+    "profile": "ipv4_udp_float3_be_v1",
+    "packets_per_run": 100,
+    "interval_ms": 0,
+    "distribution": "varied_finite_float32",
+    "seed": 101
+  },
+  "attack": {
+    "family": "checksum_payload",
+    "total_flipped_bits": 2,
+    "target": "acceleration_exponent_lsb",
+    "seed": 102
+  },
+  "protection": {
+    "mode": "cipher_only",
+    "private_context_ref": "lab-context-01"
+  },
+  "channel": {
+    "model": "noiseless",
+    "seed": 103
+  },
+  "receiver": {
+    "delivery_deadline_ms": 100,
+    "schema_policy": "finite_float3"
+  },
+  "output": {
+    "lab_only": true,
+    "retain_raw_iq": false
+  }
+}

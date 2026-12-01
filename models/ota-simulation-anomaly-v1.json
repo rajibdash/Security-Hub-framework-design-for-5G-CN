@@ -1,0 +1,61 @@
+{
+  "features": {
+    "accepted_mutation_rate": {
+      "center": 0.0015370998929463773,
+      "scale": 0.0011797574758892011
+    },
+    "application_schema_reject_rate": {
+      "center": 0.0026375211326501893,
+      "scale": 0.001740888323357854
+    },
+    "conditional_mutation_rate": {
+      "center": 0.25,
+      "scale": 1e-06
+    },
+    "delivery_rate": {
+      "center": 0.97712211067924,
+      "scale": 0.01585718618038313
+    },
+    "delivery_timeout_rate": {
+      "center": 0.0024608803693354367,
+      "scale": 0.0019917814336826373
+    },
+    "targeted_mutation_rate": {
+      "center": 0.0004146011501736589,
+      "scale": 0.00042804984208078114
+    },
+    "transport_reject_rate": {
+      "center": 0.018546052162951777,
+      "scale": 0.0155374217141665
+    },
+    "unresolved_rate": {
+      "center": 0.0,
+      "scale": 1e-06
+    }
+  },
+  "format_version": 1,
+  "model_type": "robust_z_ota_simulation_baseline",
+  "model_version": "ota-simulation-anomaly-v1",
+  "threshold": 3.5,
+  "training_rows": 320,
+  "validation": {
+    "dataset": "synthetic-ota-outcomes-v1",
+    "dataset_seed": 20261201,
+    "dataset_sha256": "05ca813d39f2b3d6c234f4ce62e6bc245d5225b3b257a9e162c17b7cf9236e58",
+    "false_negative": 0,
+    "false_positive": 2,
+    "false_positive_rate": 0.016666666666666666,
+    "gates": {
+      "max_false_positive_rate": 0.05,
+      "minimum_recall": 0.95,
+      "passed": true
+    },
+    "nominal_rows": 120,
+    "recall": 1.0,
+    "review_rows": 120,
+    "rows": 240,
+    "threshold_selection": "fixed robust-z design threshold",
+    "true_negative": 118,
+    "true_positive": 120
+  }
+}
