@@ -136,8 +136,21 @@ Diagrams remain alongside their explanations in the design document. No separate
 - TS 33.179: Security of __Mission Critical Push-to-Talk (MCPTT)__ over 4G/LTE.
 - TS 33.501: 3GPP Security architecture and procedures for the 5G System. This governs **network slice security**, **primary authentication (5G-AKA / EAP-TLS)**, and **air interface ciphering** that protects the mission-critical transport layer.
 - TS 33.210: 3GPP Network Domain Security (NDS) for **IP-based control planes**, securing backhaul routing networks via IPsec.
+
+### Specialized Infrastructure & Interworking Extensions
+
 - TS 22.289 / TR 23.790: Specifications defining the **Future Railway Mobile Communication System (FRMCS)**, adapting MCX standards for high-speed transit operations.
 - TS 33.129-1 / TS 33.129-2: **Security Assurance Specifications (SCAS)** ensuring the operational integrity of Lawful Interception functions within the network infrastructure.
+
+### Management Hubs & Signaling Protocols (Stage 3)
+
+These elements handle identity verification, dynamic group control, and application-layer signaling.
+
+- TS 24.379: MCPTT Call Control protocol details.
+- TS 24.481: Mission Critical Services Group Management architecture and signaling.
+- TS 24.482: Mission Critical Services Identity Management (IdMS) authentication protocols.
+- TS 24.483: Mission Critical Services Management Object (MO) frameworks.
+- TS 24.484: Mission Critical Services Configuration Management protocols.
 
 ### Additional industry and AI security resources
 
