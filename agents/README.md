@@ -43,7 +43,7 @@ Run tests with `python -m unittest discover -s tests`.
 
 ## Component map
 
-| Component | Purpose |
+| Agent Component | Purpose |
 | --- | --- |
 | `IntentCoordinatorAgent` | Authorize intent and create a non-executable plan. |
 | `PlacementPolicy` | Select NF-local versus separate-subsystem processing from deadline, scope, context, and compute properties. |
