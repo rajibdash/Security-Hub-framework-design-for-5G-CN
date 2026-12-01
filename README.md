@@ -44,8 +44,11 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 
 ```text
 .
-├── README.md
+├── .gitignore
 ├── LICENSE
+├── README.md
+├── agents/
+│   └── README.md                          # AI agent and ML implementation guide
 ├── docs/
 │   ├── README.md                          # Complete design document and diagrams
 │   ├── 6g-access-stratum-security.md      # 6G AS-security notes and diagrams
@@ -54,15 +57,53 @@ __NOTE__: Security needs in terms of different layer such as Air Interface Crypt
 │   ├── design-notes.md
 │   ├── ota-bit-flip-simulation-design.md  # Simulation contracts and worked examples
 │   └── reference-synthesis.md
-├── agents/
-│   └── README.md                          # AI agent and ML implementation guide
-├── src/security_hub/
-│   ├── agents/                            # Governance, intent, placement, inference and analysis
-│   └── ml/                                # Feature extraction, baseline detector and trainer
-├── tests/                                 # Agent safety and ML tests
-├── examples/                              # Synthetic telemetry for local training
+├── examples/
+│   ├── normal_telemetry.jsonl
+│   └── ota_packet_scenario.json
+├── models/
+│   └── ota-simulation-anomaly-v1.json
 ├── pyproject.toml                         # Python package and CLI metadata
-└── references/                            # Source PDFs
+├── references/                            # Source PDFs and reference material
+├── src/
+│   └── security_hub/
+│       ├── __init__.py
+│       ├── models.py
+│       ├── agents/
+│       │   ├── __init__.py
+│       │   ├── governance.py
+│       │   ├── intent.py
+│       │   ├── local_inference.py
+│       │   ├── network_analysis.py
+│       │   ├── ota_simulation.py
+│       │   ├── placement.py
+│       │   └── translator.py
+│       ├── ml/
+│       │   ├── __init__.py
+│       │   ├── detector.py
+│       │   ├── features.py
+│       │   ├── ota_detector.py
+│       │   ├── ota_train.py
+│       │   └── train.py
+│       └── simulation/
+│           ├── __init__.py
+│           └── ota/
+│               ├── __init__.py
+│               ├── adapters.py
+│               ├── attacks.py
+│               ├── cli.py
+│               ├── config.py
+│               ├── outcomes.py
+│               ├── packets.py
+│               ├── reporting.py
+│               ├── runner.py
+│               └── traffic.py
+└── tests/
+    ├── __init__.py
+    ├── test_agents.py
+    ├── test_ml.py
+    ├── test_ota_ml.py
+    ├── test_ota_packets.py
+    └── test_ota_simulation.py
 ```
 
 Diagrams remain alongside their explanations in the design document. No separate `diagrams/` or `assets/` folder is needed for the current files.
