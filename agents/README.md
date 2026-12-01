@@ -54,3 +54,25 @@ Run tests with `python -m unittest discover -s tests`.
 | `RobustBaselineDetector` | Train, persist, load, and score the ML baseline without unsafe pickle loading. |
 
 Use the model lifecycle and NF authority rules in the design note: an inference result is only an input for the responsible NF/operator, which retains decision and execution authority.
+
+## OTA packet-model simulation
+
+The OTA implementation is an isolated, socket-free `packet_model` that follows
+[`docs/ota-bit-flip-simulation-design.md`](../docs/ota-bit-flip-simulation-design.md).
+It validates the 40-byte packet fixture, protects an arithmetic PDU, applies a
+predefined post-protection mask, records a single final disposition, and exports
+only sanitized aggregate evidence. `nr_loopback`, OAI, and RF/waveform claims
+are explicitly unsupported.
+
+Run the synthetic scenario and write only lab artifacts under `artifacts/`:
+
+```sh
+python -m security_hub.ml.ota_train models/ota-simulation-anomaly-v1.json
+security-hub-run-ota examples/ota_packet_scenario.json --demo-context --no-pacing
+```
+
+The committed model is trained from 320 deterministic nominal rows and has a
+240-row held-out validation gate. `OtaSimulationAnalysisAgent` requires a
+passed artifact, rejects no-injection reports, always requires human review,
+and sets `executable` to false. Model output is not evidence for production
+admission, quarantine, or protection-policy changes.

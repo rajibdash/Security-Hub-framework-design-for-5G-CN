@@ -11,6 +11,8 @@ dependencies = []
 
 [project.scripts]
 security-hub-train-baseline = "security_hub.ml.train:main"
+security-hub-train-ota-baseline = "security_hub.ml.ota_train:main"
+security-hub-run-ota = "security_hub.simulation.ota.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
