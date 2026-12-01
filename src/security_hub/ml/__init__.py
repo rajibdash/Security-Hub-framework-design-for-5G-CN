@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 """Dependency-free robust-baseline anomaly detection and training utilities."""
 
 from .detector import RobustBaselineDetector
