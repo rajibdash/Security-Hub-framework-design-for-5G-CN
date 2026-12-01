@@ -1,3 +1,6 @@
+#!/usr/bin/env python3
+
+
 from security_hub.ml.detector import RobustBaselineDetector
 from security_hub.models import AnomalyAssessment, NetworkEvent
 
