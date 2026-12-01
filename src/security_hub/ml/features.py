@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 from collections.abc import Mapping
 from math import isfinite
 
