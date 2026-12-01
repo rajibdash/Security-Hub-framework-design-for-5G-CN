@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 """Human-reviewed agents implementing the 6G AI-infusion design patterns."""
 
 from .governance import GovernanceAgent
