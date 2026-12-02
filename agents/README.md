@@ -41,7 +41,7 @@ The detector uses per-feature medians and median absolute deviations (with an IQ
 
 Run tests with `python -m unittest discover -s tests`.
 
-## Component map
+## Component map (_need more detail thinking to expand with agents_)
 
 | Agent Component | Purpose |
 | --- | --- |
