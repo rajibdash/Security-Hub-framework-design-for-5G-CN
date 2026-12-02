@@ -131,6 +131,7 @@ Diagrams remain alongside their explanations in the design document. No separate
 - https://www.nist.gov/cyberframework
 - https://csrc.nist.gov/topics/applications/cybersecurity-framework
 - https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
+- https://www.iso.org/standard/93532.html
 
 ### Mission-critical security standards
 
