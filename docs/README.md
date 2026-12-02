@@ -82,6 +82,8 @@ Apart from that AI Security and safety is also maintained via SLM/LLMs. Also, Cy
 in AI-Native RAN perspective. A proper guidance with solid step forward for stronger security is needed to deploy for public safety as on-device AI Agents can be rogue at any point of time 
 in network operations/communications.
 
+Security strengthen: AI Clusters Vs non-AI Clusters. non-AI Clusters will use legacy encryption methods/models so compute will be baseline.
+
 ## Layered architecture and controls
 
 | Layer | Security controls |
