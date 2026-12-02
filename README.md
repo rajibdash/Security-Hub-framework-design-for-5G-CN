@@ -126,7 +126,7 @@ Diagrams remain alongside their explanations in the design document. No separate
 
 ### External references
 
-- https://github.com/prajithparan/AI-Boosted-5G-Advanced-Core-and-Charging-R19
+- https://github.com/core5gaBssOss/core5gaBssOss
 - https://blogs.microsoft.com/blog/2026/10/19/securing-the-agentic-insider/ 
 - https://www.nist.gov/cyberframework
 - https://csrc.nist.gov/topics/applications/cybersecurity-framework
