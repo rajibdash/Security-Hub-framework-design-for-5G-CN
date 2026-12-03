@@ -144,6 +144,41 @@ The complete design document (`docs/README.md`) contains additional views whose 
 | EPC-anchored EN-DC and mission-critical guidance | EN-DC adds an NR leg but does not make EPC access 5G-SA authentication; bearer paths are deployment-dependent, and service security needs its own endpoints and controls. |
 | ZTA/ZTNA layout and 5G attack-boundary diagram (Diagram 5) | Keep privileged operator access on the management path, separate from user traffic; correlate risk with NF, interface, plane, slice, and evidence confidence. |
 
+## How to isolate unverified devices in a Quarantine Slice before granting access to the Production PS Domain.
+
+There would be approach, On-Device Bootstrap AI Agent & eBPF Socket Gating, below 5G core signaling and a MLOps Pipeline for Continuous Device Integrity maintain.
+I will add some simulated behaviour here in repo.
+
+```text
+
+[User Device / UE]                [5G Core: AMF / SMF / PCF]          [Attestation & Policy Engine]
+
+       |                                       |                                     |
+       |--- 1. Registration Request ---------->|                                     |
+       |    (Requested S-NSSAI: Quarantine)    |                                     |
+       |<-- 2. Registration Accept ------------|                                     |
+       |    (PDU Session: Quarantine DNN)      |                                     |
+       |                                       |                                     |
+       |=== 3. Request Nonce & Send Signed EAT Token (Over Quarantine Slice) =======>|
+       |                                       |                                     |
+       |                                       |       4. Verify Hardware Signature  |
+       |                                       |       5. Evaluate OPA Security Policy |
+       |                                       |          (Trust Score >= 0.90)      |
+       |                                       |                                     |
+       |                                       |<-- 6. Npcf_PolicyAuthorization -----|
+       |                                       |       (Update UE Slice/DNN Profile) |
+       |<-- 7. UE Configuration Update --------|                                     |
+       |    (Allowed S-NSSAI: Production PS)   |                                     |
+       |                                       |                                     |
+       |--- 8. PDU Session Est. Request ------>|                                     |
+       |    (DNN: internet / enterprise-ps)    |                                     |
+       |<-- 9. PDU Session Est. Accept --------|                                     |
+       |                                       |                                     |
+       | [Bootstrap Agent Unlocks eBPF Map]    |                                     |
+       |=== 10. Other On-Device Agents Access PS Domain ============================>|
+
+```
+
 ## Reference
 
 - [A Systematic Analysis of 5G Networks With a Focus on 5G Core Security](../references/A_Systematic_Analysis_of_5G_Networks_With_a_Focus_.pdf)
