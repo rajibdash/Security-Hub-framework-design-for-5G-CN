@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: new model class
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
