@@ -16,7 +16,7 @@ __For example:__ news surfacing about an AI breakthrough poses an immediate prac
 
 Needed __Cryptographic agility__ is the ability to adopt new cryptographic algorithms, and to stop using weaker or deprecated ones, without disrupting operations. This includes changing to algorithms not considered at the time of deployment. Cryptographic agility can be a property of an environment, layers, system, product or protocol. It is an essential part of ensuring that the cryptographic architecture can be properly maintained and improved in line with the other aspects of the system. So, ‘cryptographic agility’ should be an important part of the transition to post-quantum cryptography (PQC).
 
-Then we need Cryptographic agility and migration to PQC.
+Then we need Cryptographic agility and migration to PQC as frontier models(frontier AI labs in the US) are contributing to mathematical research that challenges the assumptions underlying cryptographic security and claiming such disruption of breakthrough.
 
 ## Background
 
