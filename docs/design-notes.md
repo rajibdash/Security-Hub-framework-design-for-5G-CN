@@ -146,36 +146,36 @@ The complete design document (`docs/README.md`) contains additional views whose 
 
 ## How to isolate unverified/untrusted devices in a _Quarantine Slice_ before granting access to the Production PS Domain.
 
-There would be approach in 3 stages, On-Device Bootstrap AI Agent & eBPF Socket Gating, then below 5G core signaling and a MLOps Pipeline for Continuous Device Integrity maintain.
-I will add some simulated behaviour here in repo.
+There would be approach in 3 stages, On-Device Bootstrap AI Agent & eBPF (+ Kernel-Level Socket Lockdown) Socket Gating, then below 5G core signaling and 
+a MLOps Pipeline for Continuous Device Integrity maintain. I will add some simulated behaviour here in repo.
 
 ```text
 
-[User Device / UE]                [5G Core: AMF / SMF / PCF]          [Attestation & Policy Engine]
-
-       |                                       |                                     |
-       |--- 1. Registration Request ---------->|                                     |
-       |    (Requested S-NSSAI: Quarantine)    |                                     |
-       |<-- 2. Registration Accept ------------|                                     |
-       |    (PDU Session: Quarantine DNN)      |                                     |
-       |                                       |                                     |
-       |=== 3. Request Nonce & Send Signed EAT Token (Over Quarantine Slice) =======>|
-       |                                       |                                     |
-       |                                       |       4. Verify Hardware Signature  |
+[User Device / UE]                [5G Core: AMF / SMF / PCF]              [Attestation & Policy Engine]
+       |                                       |                                       |
+       |                                       |                                       |
+       |--- 1. Registration Request ---------->|                                       |
+       |    (Requested S-NSSAI: Quarantine)    |                                       |
+       |<-- 2. Registration Accept ------------|                                       |
+       |    (PDU Session: Quarantine DNN)      |                                       |
+       |                                       |                                       |
+       |=== 3. Request Nonce & Send Signed EAT Token (Over Quarantine Slice) =========>|
+       |                                       |                                       |
+       |                                       |       4. Verify Hardware Signature    |
        |                                       |       5. Evaluate OPA Security Policy |
-       |                                       |          (Trust Score >= 0.90)      |
-       |                                       |                                     |
-       |                                       |<-- 6. Npcf_PolicyAuthorization -----|
-       |                                       |       (Update UE Slice/DNN Profile) |
-       |<-- 7. UE Configuration Update --------|                                     |
-       |    (Allowed S-NSSAI: Production PS)   |                                     |
-       |                                       |                                     |
-       |--- 8. PDU Session Est. Request ------>|                                     |
-       |    (DNN: internet / enterprise-ps)    |                                     |
-       |<-- 9. PDU Session Est. Accept --------|                                     |
-       |                                       |                                     |
-       | [Bootstrap Agent Unlocks eBPF Map]    |                                     |
-       |=== 10. Other On-Device Agents Access PS Domain ============================>|
+       |                                       |          (Trust Score >= 0.90)        |
+       |                                       |                                       |
+       |                                       |<---- 6. Npcf_PolicyAuthorization -----|
+       |                                       |       (Update UE Slice/DNN Profile)   |
+       |<-- 7. UE Configuration Update --------|                                       |
+       |    (Allowed S-NSSAI: Production PS)   |                                       |
+       |                                       |                                       |
+       |--- 8. PDU Session Est. Request ------>|                                       |
+       |    (DNN: internet / enterprise-ps)    |                                       |
+       |<-- 9. PDU Session Est. Accept --------|                                       |
+       |                                       |                                       |
+       | [Bootstrap Agent Unlocks eBPF Map]    |                                       |
+       |========= 10. Other On-Device Agents Access PS Domain ========================>|
 
 ```
 
