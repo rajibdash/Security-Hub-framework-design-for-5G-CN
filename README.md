@@ -165,3 +165,4 @@ These elements handle identity verification, dynamic group control, and applicat
 - [Rogue AI practical](https://www.sweet.security/agent-security/rogue-ai-agents)
 - [Cheating/Lying AI agent](https://yoshuabengio.org/en/blog/why-are-ai-agents-lying-cheating-and-coordinating)
 - [ARTEX AI Tool](https://blog.talosintelligence.com/artex-and-beyond/)
+- [Post Quantum Cryptography materials](https://cryptography101.ca/pqc/)
