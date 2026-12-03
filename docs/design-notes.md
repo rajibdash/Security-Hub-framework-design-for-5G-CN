@@ -1,6 +1,8 @@
 # 5G Core Security Hub — Implementation Design Notes
 
-> Draft candidate for review and possible later README integration. This is not final or authoritative project documentation.
+> A Draft candidate for review and possible later README integration.
+> This is not final or authoritative project documentation
+> and not influencing to any telco objectives rather personal investigations.
 
 ## Purpose and placement
 
@@ -11,6 +13,7 @@ The Security Hub coordinates device-posture assessment, policy visibility, and s
 Figure 1 in the reference paper is a scope overview, not a network topology. This Mermaid map preserves its four topic groups and color key; it does not imply Hub interfaces or replace the deployment views below.
 
 ```mermaid
+
 flowchart LR
     Figure["5G core security topics"]
     SBA["Service-based architecture<br/>and Network Functions"]
@@ -31,6 +34,7 @@ flowchart LR
     class Access access
     class Mechanisms mechanisms
     class CAPIF capif
+
 ```
 
 *The paper's legend associates red with SBA/NFs, blue with UE and NG-RAN connection management, green with security mechanisms, and orange with CAPIF.*
@@ -38,6 +42,7 @@ flowchart LR
 ## Hub placement, trust boundaries, and interaction
 
 ```mermaid
+
 flowchart LR
     subgraph Access["UE / RAN trust boundary"]
         UE["UE"]
@@ -85,6 +90,7 @@ flowchart LR
     PEP -.-> PCF
     PEP -.-> SMF
     PEP -.-> NEF
+
 ```
 
 Subscriber authentication remains the UE–AMF/AUSF/UDM procedure. Hub posture and risk evaluation is a separate input to supported admission or policy controls; the Hub does not handle subscriber keys or authentication vectors. Dotted Hub links are illustrative, operator-defined integrations. User traffic continues through the RAN, UPF, and data network, never through the Hub.
