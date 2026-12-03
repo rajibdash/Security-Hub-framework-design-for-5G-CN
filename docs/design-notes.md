@@ -144,9 +144,9 @@ The complete design document (`docs/README.md`) contains additional views whose 
 | EPC-anchored EN-DC and mission-critical guidance | EN-DC adds an NR leg but does not make EPC access 5G-SA authentication; bearer paths are deployment-dependent, and service security needs its own endpoints and controls. |
 | ZTA/ZTNA layout and 5G attack-boundary diagram (Diagram 5) | Keep privileged operator access on the management path, separate from user traffic; correlate risk with NF, interface, plane, slice, and evidence confidence. |
 
-## How to isolate unverified devices in a Quarantine Slice before granting access to the Production PS Domain.
+## How to isolate unverified/untrusted devices in a _Quarantine Slice_ before granting access to the Production PS Domain.
 
-There would be approach, On-Device Bootstrap AI Agent & eBPF Socket Gating, below 5G core signaling and a MLOps Pipeline for Continuous Device Integrity maintain.
+There would be approach in 3 stages, On-Device Bootstrap AI Agent & eBPF Socket Gating, then below 5G core signaling and a MLOps Pipeline for Continuous Device Integrity maintain.
 I will add some simulated behaviour here in repo.
 
 ```text
