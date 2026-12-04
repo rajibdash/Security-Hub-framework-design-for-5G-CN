@@ -1,17 +1,15 @@
-
+#!/usr/bin/env python3
 
 """
+Author: Rajib Dash
 Description: To run E2E simulation and continous learning, 
 Run this script to test normal onboarding, continuous model 
 adaptation, spoofed RF/DDoS anomaly blocking, and 
 cryptographic signature tamper detection (Integrity Test).
 """
-
-
 import random
 from core_gateway import FiveGCoreAIDomainGateway
 from device_agent import RANSecurityAIAgent
-
 
 def generate_normal_5g_telemetry() -> dict:
     return {
