@@ -1,5 +1,7 @@
+#!/usr/bin/env python3
 
 """
+Author: Rajib Dash
 Description: This module simulates the 5G Core Security Anchor 
 or 'AI Domain Ingress Gateway'. It validates the cryptographic 
 signature, isolate invalid signature device, prevents replay 
