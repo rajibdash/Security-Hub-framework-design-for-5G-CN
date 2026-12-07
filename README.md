@@ -76,6 +76,7 @@ Before deep diving into domain specific rules, every Cyber architect must design
 
 ## Documentation
 
+- [Customer delivery guide](DELIVERY.md) — package contents, installation, demonstrations, and limitations.
 - [Full PDF: Security Hub framework design for 5G core networks](docs/security-hub-framework-design-for-5g-core-networks.pdf) — consolidated, print-formatted documentation authored by Rajib Dash.
 - [AI infusion in the 6G Core: detailed design](docs/6g-core-ai-infusion.md) — a detailed, diagrammed design based on the supplied 6G Core AI Infusion presentation.
 - [AI agents and ML baseline implementation](agents/README.md) — runnable, defensive reference code for intent, placement, governance, inference, analysis, and model training.
