@@ -1,4 +1,4 @@
-# Security Hub framework design for 5G core networks (draft)
+# Security Hub framework design for 5G core networks
 
 ### Author: Rajib Dash
 
