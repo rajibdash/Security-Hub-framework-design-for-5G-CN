@@ -1,20 +1,40 @@
-# Security Hub framework design for 5G core networks
+# Security Hub Framework Design for 5G Core Networks
 
-### Author: Rajib Dash
+**Author:** Rajib Dash
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Background](#background)
+- [Documentation](#documentation)
+- [Repository Structure](#repository-structure)
+- [Reference Material](#reference-material)
 
 ## Overview
 
+### Purpose and Scope
+
 This repository proposes a __Network Security Hub (like MCCNH = Mission Critical Communication Network Hub)__ for assessing and clearing devices before they access a 5G Core network. __Device/Agent cryptographic identification__ is one input to access decisions. It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy. We need to leverage the full breadth of its capabilities to design and validate the system architecture, coordinate interfaces, lead large-scale testing programs, and implement rigorous security controls to protect critical information assets.
 
+### Operational Resilience
+
 Again, how the network supports safety of teams, and automate processes. One question kept popping up. Are we ready for the next outage? Readiness starts with real-time visibility, resilient and secure connectivity, and the ability to keep people and critical operations connected when it matters most.
+
+### AI and Cryptographic Risk
 
 The discussion comes here as cybersecurity experts increasingly examine how advanced AI models could accelerate vulnerability discovery and affect existing encryption systems.
 
 For businesses, the current situation reinforces the importance of monitoring __cryptographic risks__ with advanced AI models and preparing for the transition to post-quantum security standards asap.
 
+### RSA-2048 Risk
+
 __For example:__ news surfacing about an AI breakthrough poses an immediate practical threat to modern cryptography of __RSA-2048__. We know RSA-2048 is used in digital security systems, including some banking connections, website authentication, software updates and encrypted communications. A practical and verified method for breaking RSA-2048 could have significant implications for cybersecurity and digital infrastructure.
 
+### Cryptographic Agility
+
 Needed __Cryptographic agility__ is the ability to adopt new cryptographic algorithms, and to stop using weaker or deprecated ones, without disrupting operations. This includes changing to algorithms not considered at the time of deployment. Cryptographic agility can be a property of an environment, layers, system, product or protocol. It is an essential part of ensuring that the cryptographic architecture can be properly maintained and improved in line with the other aspects of the system. So, ‘cryptographic agility’ should be an important part of the transition to post-quantum cryptography (PQC).
+
+### PQC Migration
 
 Then we need Cryptographic agility and migration to PQC as frontier SI models(frontier AI labs in the US) are contributing to mathematical research that challenges the assumptions underlying cryptographic security and claiming such disruption of breakthrough. [SI - Super Inelligence]
 
