@@ -22,7 +22,7 @@ examples/       synthetic baseline telemetry
 
 ## Train and use a baseline
 
-Requires Python 3.10 or later. No runtime third-party packages are required.
+Requires Python 3.10 or later. The baseline and OTA tools require no runtime third-party packages. The experimental `device_agent` and `core_gateway` modules require the optional `legacy` extra (`python -m pip install '.[legacy]'`).
 
 ```sh
 python -m venv .venv

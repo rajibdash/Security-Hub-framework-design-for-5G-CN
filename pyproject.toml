@@ -9,6 +9,9 @@ description = "Defensive, human-reviewed AI agents and anomaly detection for the
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+legacy = ["cryptography>=43.0.0", "river>=0.21.2"]
+
 [project.scripts]
 security-hub-train-baseline = "security_hub.ml.train:main"
 security-hub-train-ota-baseline = "security_hub.ml.ota_train:main"
