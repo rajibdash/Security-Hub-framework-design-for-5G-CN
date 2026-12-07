@@ -1,3 +1,5 @@
+[![CI](https://github.com/rajibdash/Security-Hub-framework-design-for-5G-CN/actions/workflows/ci.yml/badge.svg)](https://github.com/rajibdash/Security-Hub-framework-design-for-5G-CN/actions/workflows/ci.yml)
+
 # Security Hub Framework Design for 5G Core Networks
 
 **Author:** Rajib Dash
