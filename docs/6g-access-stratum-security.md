@@ -128,7 +128,7 @@ sequenceDiagram
     UE->>aNB: UL MAC PDU: Header + MAC CE + COUNT + MAC-I
     Note right of aNB: Verify UL MAC-I; discard the CE if verification fails
     aNB->>UE: DL MAC PDU: Header + MAC CE + COUNT + MAC-I
-    Note left of UE: Verify DL MAC-I; discard the CE if verification fails
+    Note left of UE: Verify DL MAC-I, discard the CE if verification fails
 ```
 
 ## 4. False-base-station mitigation with signed system information
