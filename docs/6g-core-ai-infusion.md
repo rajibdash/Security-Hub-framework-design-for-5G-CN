@@ -241,7 +241,7 @@ sequenceDiagram
     participant N as Connectivity NF
     participant M as Enhanced NEF / monitoring
 
-    C->>E: 1. Submit intent; transport to core
+    C->>E: 1. Submit intent / transport to core
     E->>H: 2. Deliver intent for interpretation
     H->>X: 3. Select fulfilment action
     X->>N: Invoke NF service or procedure
