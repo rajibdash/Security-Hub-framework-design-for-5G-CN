@@ -178,6 +178,7 @@ Diagrams remain alongside their explanations in the design document. No separate
 - https://www.capgemini.com/news/press-releases/capgemini-plays-a-key-role-in-enabling-swedens-next-generation-emergency-communications-network
 - https://www.iso.org/standard/93532.html
 - https://www.kosli.com/security-hub/#how-it-works
+- https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/
 
 ### Mission-critical security standards
 
