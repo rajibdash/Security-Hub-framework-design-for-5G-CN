@@ -115,7 +115,7 @@ The 5G architecture is split into two complementary views to keep the access/ses
 #### Diagram 1. Access, sessions, policy, and user traffic
 
 ```mermaid
-flowchart LR
+flowchart TB
     UE5["UE<br/>Device"]
     gNB["gNB<br/>5G base station"]
     AMF["AMF<br/>Access and mobility"]
@@ -126,15 +126,15 @@ flowchart LR
     Hub5["Proposed Security Hub<br/>Posture / risk / audit"]
 
     UE5 <-->|"Uu: radio"| gNB
-    UE5 -.->|"N1: NAS via gNB"| AMF
-    gNB <-->|"N2: access signaling"| AMF
-    gNB <-->|"N3: GTP-U data"| UPF
-    AMF <-->|"N11: session setup"| SMF
-    AMF <-->|"N15: access policy"| PCF
-    SMF <-->|"N7: session policy"| PCF
-    SMF <-->|"N4: PFCP rules"| UPF
+    UE5 -.->|"N1: NAS<br/>via gNB"| AMF
+    gNB <-->|"N2: access<br/>signaling"| AMF
+    gNB <-->|"N3: GTP-U<br/>data"| UPF
+    AMF <-->|"N11: session<br/>setup"| SMF
+    AMF <-->|"N15: access<br/>policy"| PCF
+    PCF <-->|"N7: session<br/>policy"| SMF
+    SMF <-->|"N4: PFCP<br/>rules"| UPF
     UPF <-->|"N6: data"| DN5
-    Hub5 -.->|"Proposed policy input"| PCF
+    Hub5 -.->|"Proposed<br/>policy input"| PCF
 ```
 
 *5G SA access/session view: AMF coordinates access, SMF manages sessions, and UPF forwards user traffic.*
@@ -168,18 +168,18 @@ flowchart LR
     AF5["AF<br/>Application"]
     NEF["NEF<br/>Controlled exposure"]
 
-    AMF <-->|"N12: authentication"| AUSF
-    AUSF <-->|"N13: auth support"| UDM
-    UDM <-->|"N35: data access"| UDR
-    AMF <-->|"N8: subscription"| UDM
-    SMF <-->|"N10: session data"| UDM
-    PCF <-->|"N36: policy data"| UDR
-    NEF <-->|"N37: data access"| UDR
-    AMF <-->|"N22: slice selection"| NSSF
-    AMF <-->|"Nnrf: discovery"| NRF
-    SMF <-->|"Nchf: charging"| CHF
-    AF5 <-->|"N5: trusted AF policy"| PCF
-    AF5 <-->|"Authorized exposure"| NEF
+    AMF <-->|"Nnrf:<br/>discovery"| NRF
+    AMF <-->|"N22: slice<br/>selection"| NSSF
+    AMF <-->|"N12:<br/>authentication"| AUSF
+    AUSF <-->|"N13: auth<br/>support"| UDM
+    AMF <-->|"N8:<br/>subscription"| UDM
+    SMF <-->|"N10: session<br/>data"| UDM
+    SMF <-->|"Nchf:<br/>charging"| CHF
+    UDM <-->|"N35: data<br/>access"| UDR
+    PCF <-->|"N36: policy<br/>data"| UDR
+    NEF <-->|"N37: data<br/>access"| UDR
+    AF5 <-->|"N5: trusted<br/>AF policy"| PCF
+    AF5 <-->|"Authorized<br/>exposure"| NEF
 ```
 
 *5G SA supporting-services view: authentication, subscriber data, slice selection, discovery, charging, and application exposure.*
@@ -209,36 +209,36 @@ These functions are valid parts of the 5G core ecosystem and may be relevant in 
 #### Diagram 3. Expanded 5G core supporting-services view including omitted functions
 
 ```mermaid
-flowchart LR
-    AMF["AMF<br/>Access and mobility"]
+flowchart TB
+    AMF["AMF<br/>Access and<br/>mobility"]
     SMF["SMF<br/>Sessions"]
-    SMSF["SMSF<br/>SMS session support"]
+    SMSF["SMSF<br/>SMS session<br/>support"]
     AUSF["AUSF<br/>Authentication"]
     UDM["UDM<br/>Subscriber data"]
     UDR["UDR<br/>Data repository"]
     NRF["NRF<br/>NF discovery"]
-    NEF["NEF<br/>Controlled exposure"]
-    NSSF["NSSF<br/>Slice selection"]
+    NEF["NEF<br/>Controlled<br/>exposure"]
+    NSSF["NSSF<br/>Slice<br/>selection"]
     PCF["PCF<br/>Policy"]
     CHF["CHF<br/>Charging"]
     EIRBE["5G-EIR-BE<br/>Backend"]
     EIRFE["5G-EIR-FE<br/>Frontend"]
     AF5["AF<br/>Application"]
 
+    EIRBE <-->|"equipment<br/>identity query"| EIRFE
+    EIRFE <-->|"policy /<br/>screening"| AMF
+    SMSF <-->|"SMS policy /<br/>procedures"| AMF
+    NRF <-->|"Nnrf"| AMF
+    NSSF <-->|"N22"| AMF
     AMF <-->|"N12"| AUSF
     AUSF <-->|"N13"| UDM
-    UDM <-->|"N35"| UDR
     AMF <-->|"N8"| UDM
+    CHF <-->|"Nchf"| SMF
     SMF <-->|"N10"| UDM
-    AMF <-->|"N22"| NSSF
-    AMF <-->|"Nnrf"| NRF
+    UDM <-->|"N35"| UDR
+    AF5 <-->|"N5"| PCF
     PCF <-->|"N36"| UDR
     NEF <-->|"N37"| UDR
-    AF5 <-->|"N5"| PCF
-    CHF <-->|"Nchf"| SMF
-    SMSF <-->|"SMS policy / procedures"| AMF
-    EIRFE <-->|"equipment identity query"| EIRBE
-    EIRFE <-->|"policy / screening"| AMF
 ```
 
 *Expanded supporting-services view: this adds SMSF and 5G-EIR front-end/back-end functions without changing the main access/session view.*
@@ -290,8 +290,8 @@ flowchart LR
     PCF["PCF"]
     SMF["SMF"]
     UPF["UPF"]
-    Telemetry["Telemetry / audit / posture"]
-    Controls["Policy and admission controls"]
+    Telemetry["Telemetry /<br/>audit / posture"]
+    Controls["Policy and<br/>admission controls"]
 
     Telemetry -.-> Hub5
     Hub5 -.-> Controls
@@ -328,17 +328,19 @@ flowchart LR
 
 #### Attach, bearers, IMS, and user traffic
 
+**Attach, bearers, and user traffic:**
+
 ```mermaid
 flowchart TB
+    accTitle: 4G/LTE EPC: attach, bearers, and user traffic
     subgraph Access4G["Device and E-UTRAN"]
         UE4["UE<br/>Device"]
         eNB["eNodeB<br/>LTE base station"]
     end
 
-    subgraph Control4G["EPC control and policy"]
+    subgraph Control4G["EPC control"]
         MME["MME<br/>Mobility and attach"]
         HSS["HSS<br/>Subscriber and auth data"]
-        PCRF["PCRF<br/>Policy and charging"]
     end
 
     subgraph Gateways4G["EPC gateways"]
@@ -346,26 +348,34 @@ flowchart TB
         PGW["PGW<br/>PDN gateway / PCEF"]
     end
 
-    subgraph Services4G["External networks and services"]
-        DN4["PDN<br/>Internet / enterprise"]
-        IMS["IMS<br/>Includes P-CSCF"]
-    end
-
-    Hub4["Proposed Security Hub<br/>Posture / risk / audit"]
+    DN4["PDN<br/>Internet / enterprise<br/>(external networks and services)"]
 
     UE4 <-->|"LTE-Uu: radio"| eNB
     UE4 -.->|"NAS: via eNodeB"| MME
-    eNB <-->|"S1-MME: attach signaling"| MME
+    eNB <-->|"S1-MME: attach<br/>signaling"| MME
     MME <-->|"S6a: authentication"| HSS
-    MME <-->|"S11: bearer control"| SGW
+    MME <-->|"S11: bearer<br/>control"| SGW
     eNB <-->|"S1-U: GTP-U data"| SGW
     SGW <-->|"S5: control + data"| PGW
-    PCRF <-->|"Gx: policy rules"| PGW
     PGW <-->|"SGi: IP data"| DN4
-    PGW <-->|"SGi: IMS connectivity"| IMS
-    IMS <-->|"Rx: media policy"| PCRF
-    IMS <-->|"Cx: subscriber services"| HSS
+```
+
+**Policy, IMS, and the Security Hub** (PGW and HSS are the same functions as above):
+
+```mermaid
+flowchart TB
+    accTitle: 4G/LTE EPC: policy, IMS, and the Security Hub
+    Hub4["Proposed Security Hub<br/>Posture / risk / audit"]
+    PCRF["PCRF<br/>Policy and charging"]
+    PGW["PGW<br/>PDN gateway / PCEF"]
+    IMS["IMS<br/>Includes P-CSCF"]
+    HSS["HSS<br/>Subscriber and auth data"]
+
     Hub4 -.->|"Proposed policy input"| PCRF
+    PCRF <-->|"Gx: policy rules"| PGW
+    IMS <-->|"Rx: media policy"| PCRF
+    PGW <-->|"SGi: IMS connectivity"| IMS
+    IMS <-->|"Cx: subscriber services"| HSS
 ```
 
 *4G/EPC view: MME handles attach, SGW/PGW provide packet connectivity, and PCRF supplies bearer policy. IMS is an optional service branch.*
@@ -439,34 +449,47 @@ The baseline is EPS attach and EPS-AKA using the MME and HSS. Adding an NR secon
 
 #### Diagram EN-DC. EPC-anchored dual connectivity
 
+**Radio access, control, and bearers:**
+
 ```mermaid
-flowchart LR
+flowchart TB
+    accTitle: Diagram EN-DC. Radio access, control, and bearers
     UEENDC["UE"]
     MNENDC["LTE eNB<br/>Master node (MN/MeNB)"]
     SNENDC["NR en-gNB<br/>Secondary node (SN/SgNB)"]
     MMEENDC["MME"]
     HSSENDC["HSS"]
     SGWENDC["SGW"]
-    PGWENDC["PGW / PCEF"]
-    PCRFENDC["PCRF"]
-    MCSVCENDC["MC services network<br/>MCPTT / MCVideo / MCData / dispatcher"]
-    HUBENDC["Proposed Security Hub<br/>Telemetry / risk"]
 
     UEENDC <-->|"LTE-Uu"| MNENDC
-    UEENDC <-->|"NR-Uu (when configured)"| SNENDC
-    MNENDC <-->|"X2-C / X2AP"| SNENDC
-    MNENDC <-->|"X2-U / GTP-U (bearer-dependent)"| SNENDC
+    UEENDC <-->|"NR-Uu<br/>(when configured)"| SNENDC
+    MNENDC <-->|"X2-C / X2AP<br/>X2-U / GTP-U<br/>(bearer-dependent)"| SNENDC
     MNENDC <-->|"S1-MME / S1AP"| MMEENDC
     MMEENDC <-->|"S6a / Diameter"| HSSENDC
     MMEENDC <-->|"S11 / GTPv2-C"| SGWENDC
     MNENDC <-->|"S1-U / GTP-U"| SGWENDC
-    SNENDC <-->|"Optional S1-U / GTP-U for configured bearer"| SGWENDC
-    SGWENDC <-->|"S5 / GTP-C and GTP-U"| PGWENDC
+    SNENDC <-->|"Optional S1-U / GTP-U<br/>for configured bearer"| SGWENDC
+```
+
+**Services, policy, and the Security Hub** (the eNB, en-gNB, and SGW are the same nodes as above):
+
+```mermaid
+flowchart TB
+    accTitle: Diagram EN-DC. Services, policy, and the Security Hub
+    MNENDC["LTE eNB<br/>Master node (MN/MeNB)"]
+    SNENDC["NR en-gNB<br/>Secondary node (SN/SgNB)"]
+    HUBENDC["Proposed Security Hub<br/>Telemetry / risk"]
+    PCRFENDC["PCRF"]
+    SGWENDC["SGW"]
+    PGWENDC["PGW / PCEF"]
+    MCSVCENDC["MC services network<br/>MCPTT / MCVideo /<br/>MCData / dispatcher"]
+
+    MNENDC -.->|"Operator management<br/>telemetry"| HUBENDC
+    SNENDC -.->|"Operator management<br/>telemetry"| HUBENDC
+    HUBENDC -.->|"Operator-defined<br/>risk/policy input"| PCRFENDC
     PCRFENDC <-->|"Gx / Diameter policy"| PGWENDC
+    SGWENDC <-->|"S5 / GTP-C and GTP-U"| PGWENDC
     PGWENDC <-->|"SGi / IP"| MCSVCENDC
-    MNENDC -.->|"Operator management telemetry"| HUBENDC
-    SNENDC -.->|"Operator management telemetry"| HUBENDC
-    HUBENDC -.->|"Operator-defined risk/policy input"| PCRFENDC
 ```
 
 Solid links are standardized interfaces; dotted Hub links are illustrative, operator-defined integrations using supported management or policy interfaces. X2-U and the secondary-node S1-U route are bearer-dependent; the diagram is illustrative, not a message sequence or a claim that all routes are active. The Security Hub is not in the user-data path and is not an inline X2/S1 intermediary. EN-DC has no en-gNB S1-MME, N2, or N3 connection in this EPC architecture.
@@ -523,25 +546,36 @@ ZTNA helps protect against malicious actors abusing third-party applications by 
 
 ## ZTA layout for 5G Core Network
 
+**Access decision:** how a user and device are verified before the enforcement point grants a session.
+
 ```mermaid
 flowchart TB
+    accTitle: ZTA access decision
     User(["Operator / contractor"])
     Client["ZTNA client<br/>(managed device)"]
     Identity["Identity and device trust<br/>PKI • MFA • posture / attestation"]
+    Hub["Security Hub<br/>Risk • posture • audit input"]
     PDP["Policy Decision Point<br/>(PDP)"]
     PEP["Policy Enforcement Point<br/>(PEP)<br/>ZTNA gateway / admin proxy"]
-    Hub["Security Hub<br/>Risk • posture • audit input"]
+
+    User -->|"Admin / support request"| Client
+    Client -->|"Verify identity<br/>and device"| Identity
+    Identity -->|"Signed claims /<br/>posture"| PDP
+    Hub -->|"Risk and audit<br/>context"| PDP
+    PDP -->|"Scoped allow /<br/>deny decision"| PEP
+    Client -->|"Protected<br/>management session"| PEP
+```
+
+**Management access and user data:** approved access reaches the core only through the management plane, on a separate path from user data. The whole 5G Core boundary runs on cloud / virtualization infrastructure.
+
+```mermaid
+flowchart TB
+    accTitle: ZTA management access and the separate user-data path
+    PEP["Policy Enforcement Point<br/>(PEP)<br/>ZTNA gateway / admin proxy"]
 
     subgraph Management["Management plane"]
         PAM["PAM / bastion"]
         Ops["Operations consoles<br/>and admin APIs"]
-    end
-
-    subgraph Core["5G Core trust boundary<br/>Cloud / virtualization"]
-        ControlNFs["AMF • SMF • PCF"]
-        IdentityNFs["AUSF • UDM / UDR • NRF"]
-        NEF["NEF"]
-        UPF["UPF<br/>User-data path remains separate:<br/>ZTA / ZTNA is not inline here."]
     end
 
     subgraph RANBoundary["RAN trust boundary"]
@@ -549,19 +583,20 @@ flowchart TB
         RAN["gNB"]
     end
 
-    DN(("Data network"))
+    subgraph Core["5G Core trust boundary"]
+        subgraph Managed["Managed functions"]
+            ControlNFs["AMF • SMF • PCF"]
+            IdentityNFs["AUSF • UDM / UDR<br/>• NRF"]
+            NEF["NEF"]
+        end
+        UPF["UPF<br/>User-data path remains<br/>separate: ZTA / ZTNA<br/>is not inline here."]
+    end
 
-    User -->|"Admin / support request"| Client
-    Client -->|"Verify identity and device"| Identity
-    Identity -->|"Signed claims / posture"| PDP
-    Hub -->|"Risk and audit context"| PDP
-    PDP -->|"Scoped allow / deny decision"| PEP
-    Client -->|"Protected management session"| PEP
+    DN(("Data<br/>network"))
+
     PEP -->|"Enforce approved access"| PAM
     PAM -->|"Privileged operations"| Ops
-    Ops -.->|"Management interfaces"| ControlNFs
-    Ops -.-> IdentityNFs
-    Ops -.-> NEF
+    Ops -.->|"Management<br/>interfaces"| Managed
     UE -->|"Radio access"| RAN
     RAN -->|"User-plane traffic"| UPF
     UPF -->|"User data"| DN
@@ -656,8 +691,11 @@ The following diagrams separate the concern areas so they remain easy to read in
 
 #### Diagram 5. 5G reference architecture with representative attack boundaries
 
+**Reference architecture:** the functions and the interfaces between them.
+
 ```mermaid
-flowchart LR
+flowchart TB
+    accTitle: Diagram 5a. 5G reference architecture
     UE["UE"]
     RAN["RAN / NG-RAN"]
     AMF["AMF"]
@@ -665,28 +703,40 @@ flowchart LR
     UPF["UPF"]
     DN["Data network"]
     UDR["UDR"]
-    CNF["CNF runtime"]
 
-    UPF <-->|"N6"| DN
-    CNF -.->|"isolation / supply chain"| AMF
+    UE <-->|"Uu / radio"| RAN
+    UE -.->|"N1 / NAS"| AMF
+    RAN <-->|"N2 / NGAP"| AMF
     RAN <-->|"N3 / GTP-U"| UPF
-    CNF -.->|"isolation / supply chain"| UPF
+    AMF <-->|"N11"| SMF
+    AMF <-->|"SBI / data"| UDR
     SMF <-->|"SBI / data"| UDR
     SMF <-->|"N4 / PFCP"| UPF
-    UE -.->|"N1 / NAS"| AMF
-    AMF <-->|"SBI / data"| UDR
-    UE <-->|"Uu / radio"| RAN
-    AMF <-->|"N11"| SMF
-    RAN <-->|"N2 / NGAP"| AMF
+    UPF <-->|"N6"| DN
+```
 
-    SliceThreat -.-> UPF
-    UserThreat["User-plane attack"] -.-> UPF
+**Attack boundaries:** dotted arrows show where each threat applies, including the CNF runtime dependencies of AMF and UPF.
+
+```mermaid
+flowchart LR
+    accTitle: Diagram 5b. Representative attack boundaries
+    RAN["RAN / NG-RAN"]
+    AMF["AMF"]
+    SMF["SMF"]
+    UPF["UPF"]
+    UDR["UDR"]
+    CNF["CNF runtime"]
+
+    RuntimeThreat["Runtime / supply chain"] -.-> CNF
+    CNF -.->|"isolation /<br/>supply chain"| AMF
+    CNF -.->|"isolation /<br/>supply chain"| UPF
+    RadioThreat["Radio / jamming"] -.-> RAN
     SliceThreat["Slice / contention"] -.-> RAN
-    APIThreat["API / exposure"] -.-> UDR
+    SliceThreat -.-> UPF
     SignalThreat["Signaling / floods"] -.-> AMF
     PFCPThreat["PFCP abuse"] -.-> SMF
-    RadioThreat["Radio / jamming"] -.-> RAN
-    RuntimeThreat["Runtime / supply chain"] -.-> CNF
+    APIThreat["API / exposure"] -.-> UDR
+    UserThreat["User-plane attack"] -.-> UPF
 ```
 
 This diagram keeps each boundary distinct:

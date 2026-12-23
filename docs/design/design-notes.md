@@ -41,14 +41,18 @@ flowchart LR
 
 ## Hub placement, trust boundaries, and interaction
 
-```mermaid
+**Access, sessions, and user traffic:**
 
-flowchart LR
+```mermaid
+flowchart TB
+    accTitle: Access, sessions, and user traffic
     subgraph Access["UE / RAN trust boundary"]
         UE["UE"]
         RAN["gNB"]
         UE <-->|"Radio"| RAN
     end
+
+    App["External<br/>application"]
 
     subgraph Core["5G core trust boundary"]
         AMF["AMF"]
@@ -57,40 +61,55 @@ flowchart LR
         PCF["PCF"]
         SMF["SMF"]
         UPF["UPF"]
-        NRF["NRF"]
         NEF["NEF"]
-        AMF <-->|"Subscriber authentication"| AUSF
-        AUSF <-->|"Authentication support"| UDM
-        AMF <-->|"Access policy"| PCF
-        SMF <-->|"Session policy"| PCF
+        AMF <-->|"Subscriber<br/>authentication"| AUSF
+        AUSF <-->|"Authentication<br/>support"| UDM
+        AMF <-->|"Access<br/>policy"| PCF
+        PCF <-->|"Session<br/>policy"| SMF
     end
 
+    DN["Data network"]
+    UE -.->|"NAS via RAN"| AMF
+    RAN -->|"User plane"| UPF
+    SMF -->|"Session<br/>control"| UPF
+    UPF --> DN
+    App -->|"Authorized<br/>exposure"| NEF
+```
+
+**Security Hub evidence and enforcement** (AMF and SMF appear twice because they both send events and apply decisions):
+
+```mermaid
+flowchart TB
+    accTitle: Security Hub evidence and enforcement
     subgraph Operator["Operator platform / management boundary"]
         Platform["Orchestration and<br/>attestation services"]
     end
 
-    subgraph HubBoundary["Separate security plane"]
-        Hub["Security Hub<br/>Posture • risk • audit"]
-        PEP["Operator-owned policy /<br/>admission enforcement points"]
-        Hub -.->|"Scoped decision input"| PEP
+    subgraph Sources["5G core event sources"]
+        AMF["AMF"]
+        SMF["SMF"]
+        NRF["NRF"]
     end
 
-    App["External application"]
-    DN["Data network"]
-    UE -.->|"NAS via RAN"| AMF
-    RAN -->|"User plane"| UPF
-    SMF -->|"Session control"| UPF
-    UPF --> DN
-    App -->|"Authorized exposure"| NEF
-    AMF -.->|"Authorized outcomes / events"| Hub
-    SMF -.->|"Policy / session events"| Hub
-    NRF -.->|"NF identity / discovery events"| Hub
-    Platform -.->|"Posture evidence where available"| Hub
-    PEP -.-> AMF
-    PEP -.-> PCF
-    PEP -.-> SMF
-    PEP -.-> NEF
+        Hub["Separate security plane:<br/>Security Hub<br/>Posture • risk • audit"]
+        PEP["Separate security plane:<br/>Operator-owned policy /<br/>admission enforcement points"]
+        Hub -.->|"Scoped decision input"| PEP
 
+    subgraph Targets["5G core functions that apply the decision"]
+        AMF2["AMF"]
+        PCF2["PCF"]
+        SMF2["SMF"]
+        NEF2["NEF"]
+    end
+
+    Platform -.->|"Posture evidence<br/>where available"| Hub
+    AMF -.->|"Authorized<br/>outcomes / events"| Hub
+    SMF -.->|"Policy /<br/>session events"| Hub
+    NRF -.->|"NF identity /<br/>discovery events"| Hub
+    PEP -.-> AMF2
+    PEP -.-> PCF2
+    PEP -.-> SMF2
+    PEP -.-> NEF2
 ```
 
 Subscriber authentication remains the UE–AMF/AUSF/UDM procedure. Hub posture and risk evaluation is a separate input to supported admission or policy controls; the Hub does not handle subscriber keys or authentication vectors. Dotted Hub links are illustrative, operator-defined integrations. User traffic continues through the RAN, UPF, and data network, never through the Hub.

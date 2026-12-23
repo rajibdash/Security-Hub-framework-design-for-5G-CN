@@ -218,19 +218,27 @@ secret permutation to "correct" the attack.
 
 ```mermaid
 flowchart TB
-    C["Scenario config"] --> R["Experiment runner"]
-    R --> G["Synthetic traffic + layout"]
-    G --> P["PDCP protection"]
-    P --> S["Optional lab shuffle"]
-    S --> A["Ciphertext mutation"]
-    A --> T["RLC / MAC / NR PHY encoder"]
-    T --> W["Channel + optional I/Q impairment"]
-    W --> D["NR PHY / MAC / RLC receiver"]
-    D --> U["Unshuffle + PDCP receive"]
-    U --> V["UDP + application validation"]
-    V --> O["Isolated oracle + outcome ledger"]
-    O --> E["Sanitized event exporter"]
-    E --> H["Security Hub / lab audit"]
+    subgraph Setup["1. Set up the experiment"]
+        direction LR
+        C["Scenario config"] --> R["Experiment runner"] --> G["Synthetic traffic<br/>+ layout"]
+    end
+    subgraph Protect["2. Protect and alter"]
+        direction LR
+        P["PDCP protection"] --> S["Optional lab shuffle"] --> A["Ciphertext mutation"]
+    end
+    subgraph Radio["3. Transmit"]
+        direction LR
+        T["RLC / MAC /<br/>NR PHY encoder"] --> W["Channel + optional<br/>I/Q impairment"] --> D["NR PHY / MAC /<br/>RLC receiver"]
+    end
+    subgraph Receive["4. Receive and judge"]
+        direction LR
+        U["Unshuffle +<br/>PDCP receive"] --> V["UDP + application<br/>validation"] --> O["Isolated oracle +<br/>outcome ledger"]
+    end
+    subgraph Report["5. Report"]
+        direction LR
+        E["Sanitized event<br/>exporter"] --> H["Security Hub /<br/>lab audit"]
+    end
+    Setup --> Protect --> Radio --> Receive --> Report
 ```
 
 The mutation component sees immutable protected bytes and allowed positions

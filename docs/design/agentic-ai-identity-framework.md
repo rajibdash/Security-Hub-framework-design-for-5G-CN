@@ -37,32 +37,37 @@ Assume agents can be buggy, manipulated, compromised, duplicated, or induced to 
 
 The IAM framework is best implemented as a logically separate service plane. Enforcement belongs at the API, tool, workload, or NF control point that owns the requested operation. The Hub coordinates trust, policy input, risk signals, and audit; it is not a universal inline proxy.
 
+The framework is shown in three views. "Security Hub" always means the security and management plane.
+
+**Discovery and identity:**
+
 ```mermaid
-flowchart LR
+flowchart TB
+    accTitle: Agent discovery and identity
+    Agent["Agent instance"]
+
+    subgraph TrustServices["Identity and trust services"]
+        ANS["Capability<br/>discovery service"]
+        Issuer["Credential issuer /<br/>trust registry"]
+        Resolver["DID resolver /<br/>identity registry"]
+    end
+
+    Gateway["Agent protocol / API gateway<br/>AEM adapter"]
+
+    Agent <-. "capability query /<br/>signed discovery result" .-> ANS
+    Agent -. "present verifiable<br/>claims" .-> Issuer
+    Resolver -. "resolve identity<br/>and keys" .-> Gateway
+```
+
+**Request and enforcement path:**
+
+```mermaid
+flowchart TB
+    accTitle: Agent request and enforcement path
     subgraph AgentZone["Agent and workload zone"]
         Agent["Agent instance"]
         Tool["Tool or service client"]
         Agent --> Tool
-    end
-
-    subgraph TrustServices["Identity and trust services"]
-        Issuer["Credential issuer / trust registry"]
-        Resolver["DID resolver / identity registry"]
-        ANS["Capability discovery service"]
-    end
-
-    subgraph Hub["Security Hub - security and management plane"]
-        PIP["Policy information points"]
-        PDP["Policy decision point"]
-        PAP["Policy administration"]
-        SA["Session authority"]
-        SSS["Session state and revocation"]
-        Audit["Protected audit and telemetry"]
-        PAP --> PDP
-        PIP --> PDP
-        SA <--> SSS
-        PDP --> SA
-        PDP --> Audit
     end
 
     subgraph Enforce["Resource-owning enforcement points"]
@@ -71,22 +76,51 @@ flowchart LR
         Gateway --> Resource
     end
 
-    subgraph FiveGC["5G Core and operator platform"]
-        NF["5GC NFs / supported policy hooks"]
-        Platform["Orchestration and attestation"]
+    subgraph Hub["Security Hub"]
+        PDP["Policy decision point"]
+        Audit["Protected audit<br/>and telemetry"]
+        PDP --> Audit
     end
 
-    Agent -->|"request + identity proof"| Gateway
-    Agent -. "capability query" .-> ANS
-    Agent -. "present verifiable claims" .-> Issuer
-    Resolver -. "resolve identity and keys" .-> Gateway
-    ANS -. "signed discovery result" .-> Agent
-    Issuer -. "credential status / trust" .-> PIP
-    Gateway -->|"authorization request"| PDP
-    SSS -. "session status / revocation" .-> Gateway
-    Gateway -->|"decision outcome and event"| Audit
-    NF -. "authorized events / policy context" .-> PIP
-    Platform -. "attestation and workload context" .-> PIP
+    Agent -->|"request +<br/>identity proof"| Gateway
+    Gateway -->|"authorization<br/>request"| PDP
+    Gateway -->|"decision outcome<br/>and event"| Audit
+```
+
+**Policy context, sessions, and revocation:**
+
+```mermaid
+flowchart TB
+    accTitle: Policy context, sessions, and revocation in the Security Hub
+    subgraph FiveGC["5G Core and operator platform"]
+        NF["5GC NFs / supported<br/>policy hooks"]
+        Platform["Orchestration<br/>and attestation"]
+    end
+
+    subgraph Hub["Security Hub"]
+        PIP["Policy information<br/>points"]
+        PAP["Policy<br/>administration"]
+        PDP["Policy decision point"]
+        SA["Session authority"]
+        SSS["Session state<br/>and revocation"]
+        Audit["Protected audit<br/>and telemetry"]
+        PIP --> PDP
+        PAP --> PDP
+        PDP --> SA
+        PDP --> Audit
+        SA <--> SSS
+    end
+
+    subgraph TrustServices["Identity and trust services"]
+        Issuer["Credential issuer /<br/>trust registry"]
+    end
+
+    Gateway["Agent protocol / API gateway<br/>AEM adapter"]
+
+    NF -. "authorized events /<br/>policy context" .-> PIP
+    Platform -. "attestation and<br/>workload context" .-> PIP
+    Issuer -. "credential status /<br/>trust" .-> PIP
+    SSS -. "session status /<br/>revocation" .-> Gateway
 ```
 
 **Boundary rules:**

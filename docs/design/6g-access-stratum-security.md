@@ -26,14 +26,14 @@ Protection should be part of the initial 6G design, based on threat modeling, tr
 The diagram presents the security topics as a connected set of enhancements, under the shared principles of secure-by-design, cryptographic agility, and risk-based protection.
 
 ```mermaid
-flowchart TB
+flowchart LR
     core["6G AS security"]
     crypto["Stronger cryptography<br/>256-bit algorithms, AEAD,<br/>authentication-tag strength"]
     mac["MAC CE protection<br/>Integrity and replay protection<br/>Critical radio control signaling"]
     mobility["Secure mobility<br/>Key freshness and context continuity<br/>Protection across node changes"]
     auth["Base-station authenticity<br/>Signed system information<br/>Protection during initial access"]
     separation["Key separation<br/>CP / UP and CU / DU boundaries<br/>Service-specific isolation"]
-    principles["Secure by design · Cryptographic agility · Risk-based protection"]
+    principles["Secure by design<br/>Cryptographic agility<br/>Risk-based protection"]
     core --- crypto
     core --- mac
     core --- mobility
@@ -73,9 +73,9 @@ flowchart LR
     d[AAD] --> a
     k[Secret key] --> a
     a --> c[Ciphertext]
-    a --> t[Authentication tag]
-    c -. Receiver decrypts and verifies .-> v[Accept plaintext only if tag verifies]
-    t -. Verification input .-> v
+    a --> t[Authentication<br/>tag]
+    c -. Receiver decrypts<br/>and verifies .-> v[Accept plaintext<br/>only if tag verifies]
+    t -. Verification<br/>input .-> v
 ```
 
 ### 2.3 RAN and AS-security impacts
@@ -93,7 +93,7 @@ flowchart LR
     mode["MODE<br/>1-bit encrypt / decrypt<br/>MAC_BYTES (tag length, octets)"] --> aead
     stream["IBS<br/>Input bit stream: message / plaintext<br/>S_LENGTH (bits)"] --> aead
     aad["AAD<br/>AAD_LENGTH (bits)"] --> aead
-    aead --> obs["OBS<br/>Output bit stream: ciphertext / plaintext"]
+    aead --> obs["OBS<br/>Output bit stream:<br/>ciphertext / plaintext"]
     aead --> mac["MAC<br/>Authentication tag"]
 ```
 
@@ -124,11 +124,11 @@ Each transmitted MAC PDU contains a MAC Header, MAC CE, COUNT, and MAC-I. UE and
 sequenceDiagram
     participant UE
     participant aNB as aNB / RAN
-    Note over UE,aNB: Derive corresponding MAC-integrity keys from the AS security context
-    UE->>aNB: UL MAC PDU: Header + MAC CE + COUNT + MAC-I
-    Note right of aNB: Verify UL MAC-I, discard the CE if verification fails
-    aNB->>UE: DL MAC PDU: Header + MAC CE + COUNT + MAC-I
-    Note left of UE: Verify DL MAC-I, discard the CE if verification fails
+    Note over UE,aNB: Derive corresponding MAC-integrity keys<br/>from the AS security context
+    UE->>aNB: UL MAC PDU:<br/>Header + MAC CE + COUNT + MAC-I
+    Note over aNB: Verify UL MAC-I,<br/>discard the CE if<br/>verification fails
+    aNB->>UE: DL MAC PDU:<br/>Header + MAC CE + COUNT + MAC-I
+    Note over UE: Verify DL MAC-I,<br/>discard the CE if<br/>verification fails
 ```
 
 ## 4. False-base-station mitigation with signed system information

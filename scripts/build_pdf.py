@@ -166,7 +166,7 @@ h1 { font-size: 21pt; border-bottom: 2px solid #12395f; padding-bottom: 3mm; mar
 h2 { font-size: 15pt; margin-top: 8mm; } h3 { font-size: 12pt; } h4, h5 { font-size: 10.5pt; }
 p, li { orphans: 3; widows: 3; } a { color: #14599c; text-decoration: none; overflow-wrap: anywhere; }
 table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 4mm 0; }
-th, td { border: 1px solid #c3ccd6; padding: 1.5mm 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th, td { border: 1px solid #c3ccd6; padding: 1.2mm 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 th { background: #e8eef5; } thead { display: table-header-group; } tr { break-inside: avoid; }
 code { font: 8.5pt Menlo, Consolas, monospace; background: #f1f4f7; overflow-wrap: anywhere; }
 pre { background: #f6f8fa; border: 1px solid #d6dde5; padding: 3mm; font: 7.6pt/1.4 Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -174,6 +174,8 @@ pre code { font: inherit; background: none; } pre.diagram-text { font-size: 6.6p
 blockquote { margin: 3mm 0; padding: 1mm 4mm; border-left: 3px solid #9db4cc; color: #44566a; }
 figure { margin: 5mm 0; text-align: center; break-inside: avoid; }
 figure svg { max-width: 100% !important; height: auto; max-height: 205mm; }
+figure .messageText { paint-order: stroke; stroke: #fff !important; stroke-width: 5px !important; }
+p:has(+ figure) { break-after: avoid; }
 figcaption { font-size: 8.5pt; color: #44566a; margin-top: 2mm; }
 .opener { border-left: 5px solid #12395f; background: #eef3f8; padding: 6mm 7mm; margin-bottom: 8mm; break-inside: avoid; }
 .opener .label { font-size: 10pt; color: #44566a; } .opener h1 { border: 0; margin: 1mm 0 3mm; padding: 0; font-size: 22pt; }
@@ -182,6 +184,7 @@ figcaption { font-size: 8.5pt; color: #44566a; margin-top: 2mm; }
 .toc a i { flex: 1; min-width: 6mm; border-bottom: 1px dotted #8b9aab; margin: 0 2mm; }
 .toc a b { font-weight: inherit; min-width: 7mm; text-align: right; }
 .toc .part { font-weight: bold; color: #12395f; margin-top: 3.5mm; break-after: avoid; }
+.diagrams .part { margin-top: 2mm; } .diagrams a { line-height: 1.35; }
 .toc .l2 { padding-left: 6mm; font-size: 9.5pt; } .toc .l3 { padding-left: 14mm; font-size: 8.5pt; color: #44566a; }
 .guide { font-size: 8pt; line-height: 1.35; } .guide td, .guide th { padding: 1.1mm 2mm; }
 td.page { text-align: right; white-space: nowrap; }
@@ -198,6 +201,31 @@ RENDER = """
     const box = holder.querySelector('svg').viewBox.baseVal;
     return {svg, scale: Math.min(1, 665 / box.width, 775 / box.height)};
   };
+  // Move a box title to whichever side keeps it clear of the arrows.
+  const clearTitles = svg => {
+    const points = [];
+    for (const path of svg.querySelectorAll('.edgePaths path')) {
+      const matrix = path.getScreenCTM();
+      for (let at = 0; at <= path.getTotalLength(); at += 3)
+        points.push(path.getPointAtLength(at).matrixTransform(matrix));
+    }
+    for (const cluster of svg.querySelectorAll('.cluster')) {
+      const label = cluster.querySelector('.cluster-label');
+      const frame = cluster.querySelector('rect').getBBox();
+      const place = label.transform.baseVal.getItem(0);
+      const {e: center, f: top} = place.matrix;
+      const right = frame.x + frame.width - label.getBBox().width - 8;
+      const hits = x => {
+        place.setTranslate(x, top);
+        const box = label.getBoundingClientRect();
+        return points.filter(p => p.x > box.left - 2 && p.x < box.right + 2
+          && p.y > box.top && p.y < box.bottom).length;
+      };
+      const [best] = [center, frame.x + 8, right]
+        .map(x => ({x, hits: hits(x)})).sort((a, b) => a.hits - b.hits);
+      place.setTranslate(best.x, top);
+    }
+  };
   for (const target of document.querySelectorAll('figure .mermaid')) {
     try {
       const source = target.textContent;
@@ -208,6 +236,10 @@ RENDER = """
         if (tall.scale > best.scale) best = tall;
       }
       target.innerHTML = best.svg;
+      const svg = target.querySelector('svg');
+      // Slightly below full size, diagram text matches the body text.
+      svg.style.width = svg.viewBox.baseVal.width * Math.min(0.78, best.scale) + 'px';
+      clearTitles(svg);
     } catch (error) { target.textContent = 'DIAGRAM ERROR ' + error; }
   }
 })();
@@ -347,8 +379,10 @@ def render_part(
                     sections.append(Entry(level, ids[index], numbered))
         elif token.type == "fence" and token.info.strip() == "mermaid":
             anchor = f"{part.anchor}-diagram-{len(diagrams) + 1}"
-            repeats = sum(entry.title.startswith(heading) for entry in diagrams)
-            caption = heading + (f" ({repeats + 1})" if repeats else "")
+            named = re.search(r"^\s*accTitle: (.+)$", token.content, re.MULTILINE)
+            title = named[1] if named else heading
+            repeats = sum(entry.title.startswith(title) for entry in diagrams)
+            caption = title + (f" ({repeats + 1})" if repeats else "")
             diagrams.append(Entry(2, anchor, caption))
             token.type, token.content = "html_block", (
                 f'<figure id="{anchor}"><div class="mermaid">'
@@ -445,7 +479,7 @@ class Book:
 <h2>Document Guide</h2>
 <table class="guide"><thead><tr><th style="width: 23mm">Part</th><th>What it covers</th><th style="width: 14mm">Page</th></tr></thead><tbody>{glance}</tbody></table></section>
 <section class="front toc"><h2>Table of Contents</h2>{contents}</section>
-<section class="front toc"><h2>List of Diagrams</h2>{figures}</section>
+<section class="front toc diagrams"><h2>List of Diagrams</h2>{figures}</section>
 {body}<script src="{html.escape(self.mermaid)}"></script><script>{RENDER}</script></body></html>"""
 
 
@@ -517,7 +551,7 @@ def main() -> None:
         else:
             raise SystemExit("page numbers did not settle")
         text = "".join(page.extract_text() for page in reader.pages)
-        if "DIAGRAM ERROR" in text or "flowchart LR" in text:
+        if "DIAGRAM ERROR" in text or re.search(r"flowchart (LR|TB)", text):
             raise SystemExit("at least one Mermaid diagram did not render")
         writer = PdfWriter(clone_from=reader)
         writer.add_metadata(

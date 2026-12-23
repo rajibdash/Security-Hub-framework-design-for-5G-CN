@@ -17,43 +17,53 @@ The proposed 6G Core supports two coexisting placements:
 
 Both arrangements share context, model, policy, capability access, monitoring, intent handling, and feedback concepts through defined exchanges. The task properties and operator policy determine placement. Training and broad coordination may be central/shared while inference and execution remain close to the responsible NF.
 
-```mermaid
-flowchart LR
-    AF[Application function] --> ENTRY
-    ENTRY --> INTENT[Intent handling and coordination]
-    INTENT --> ACTION[Intent fulfilment / NF service invocation]
-    UE[UE] --> ENTRY[Intent entry and transport]
+**Request and action path:**
 
-    subgraph CORE[6G Core]
-      subgraph AID[Separate logical AI subsystem]
-        ENTRY
-        INTENT
-        TRAIN[Network analysis, model training and evaluation]
-        POLICY[Policy preparation and objective coordination]
-        TRANS[Translator function]
-        INTENT --> TRANS
-        TRAIN --> INTENT
-        POLICY --> INTENT
-      end
-      subgraph PSD[PS domain / connectivity functions]
-        NF1[Connectivity NF]
-        NF2[Connectivity NF]
-        NEF[Enhanced NEF / closed-loop exposure]
-      end
-      subgraph LOCAL["NF-associated AI;<br/>embedded, sidecar<br/>or nearby service"]
-        LAI[Local inference]
-      end
-      NF2 --> NEF
-      NF1 <--> LAI
-      NF1 -. outcomes and context .-> TRAIN
-      TRANS -->|NF services and monitoring requests| NF2
-      NEF -. closed-loop feedback .-> INTENT
-      TRANS -->|NF services and monitoring requests| NF1
-      NF2 -. outcomes and context .-> TRAIN
-      NF2 <--> LAI
-      TRAIN -. versioned models, policies and operating parameters .-> LAI
-      NF1 --> NEF
+```mermaid
+flowchart TB
+    accTitle: Design summary: request and action path
+    AF[Application function] --> ENTRY
+    UE[UE] --> ENTRY
+
+    subgraph AID[Separate AI subsystem]
+      ENTRY[Intent entry<br/>and transport] --> INTENT[Intent handling<br/>and coordination]
+      INTENT --> TRANS[Translator function]
     end
+    INTENT --> ACTION[Intent fulfilment /<br/>NF service invocation]
+    subgraph PSD[PS domain / connectivity functions]
+      NF1[Connectivity NF 1]
+      NF2[Connectivity NF 2]
+      NEF[Enhanced NEF /<br/>closed-loop exposure]
+      NF1 --> NEF
+      NF2 --> NEF
+    end
+    TRANS -->|NF services and<br/>monitoring requests| NF1
+    TRANS -->|NF services and<br/>monitoring requests| NF2
+    NEF -. closed-loop<br/>feedback .-> INTENT
+
+    classDef proposed fill:#f2efff,stroke:#6550c8,color:#201b45;
+    class AID proposed;
+```
+
+**Learning and local inference** (the same two connectivity NFs exchange data with local inference):
+
+```mermaid
+flowchart TB
+    accTitle: Design summary: learning and local inference
+    subgraph AID[Separate logical AI subsystem]
+      POLICY[Policy preparation and<br/>objective coordination] --> INTENT[Intent handling<br/>and coordination]
+      TRAIN[Network analysis, model<br/>training and evaluation] --> INTENT
+    end
+    subgraph LOCAL["NF-associated AI: embedded, sidecar or nearby service"]
+      LAI[Local inference]
+    end
+    subgraph PSD[PS domain / connectivity functions]
+      NF1[Connectivity NF 1]
+      NF2[Connectivity NF 2]
+    end
+    TRAIN -. versioned models, policies<br/>and operating parameters .-> LOCAL
+    LOCAL <-->|each NF| PSD
+    PSD -. outcomes and context<br/>from both NFs .-> TRAIN
 
     classDef proposed fill:#f2efff,stroke:#6550c8,color:#201b45;
     class AID,LOCAL proposed;
@@ -121,15 +131,15 @@ The presentation also notes a FLECON-6G proposal in which AI-enabled NFs produce
 
 ```mermaid
 flowchart TB
-    REQUEST[Request] --> AGENT[Agent functions<br/>Planner / coordinator and executors]
-    AGENT <--> INTER[Supporting intermediary functions<br/>Access, bridging and governance]
-    AGENT <--> REPO[Repository functions<br/>Agent and tool registration]
-    INTER <--> NET[Traditional network functions]
+    REQUEST[Request] --> AGENT[Agent functions<br/>Planner / coordinator<br/>and executors]
+    AGENT <--> INTER[Supporting intermediary<br/>functions<br/>Access, bridging<br/>and governance]
+    AGENT <--> REPO[Repository functions<br/>Agent and tool<br/>registration]
+    INTER <--> NET[Traditional<br/>network functions]
     REPO <--> NET
-    INTER <--> AINF[AI-capable network functions]
+    INTER <--> AINF[AI-capable<br/>network functions]
     REPO <--> AINF
-    AGENT -->|planned service or tool invocation| NET
-    AGENT -->|planned service or tool invocation| AINF
+    AGENT -->|planned service or<br/>tool invocation| NET
+    AGENT -->|planned service or<br/>tool invocation| AINF
 ```
 
 #### Local inference placement options
@@ -149,29 +159,29 @@ The architecture should describe externally visible functions and interactions i
 SV 18.3 describes an operator-managed AI domain that is logically separate from the PS domain while remaining within the overall 6G Core architecture. AI-domain functions process AI-related requests; a **translator function** maps relevant requests to services exposed by connectivity NFs. The source reports that a separate AI domain is compatible with AI used internally in PS-domain functions.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph CORE[Overall 6G Core]
+      direction TB
       subgraph AID[Operator-managed AI domain]
-        AIF[AI-domain functions<br/>Requests, coordination and capability use]
-        TF[Translator function<br/>Maps selected actions to NF services]
-        SUPPORT[Supporting functions<br/>Security, policy enforcement and context management]
+        SUPPORT[Supporting functions<br/>Security, policy enforcement<br/>and context management]
+        AIF[AI-domain functions<br/>Requests, coordination<br/>and capability use]
+        TF[Translator function<br/>Maps selected actions<br/>to NF services]
         AIF --> TF
         SUPPORT -. governs .-> AIF
         SUPPORT -. governs .-> TF
       end
-      subgraph PSD[PS domain / connectivity network functions]
-        CNF1[Connectivity NF]
-        CNF2[Connectivity NF]
-        ENEF[Enhanced NEF<br/>Intent-based closed loop]
-        INTERNAL[AI used internally where implemented]
+      subgraph PSD["PS domain / connectivity network functions (logically separate)"]
+        CNF1[Connectivity NF 1]
+        CNF2[Connectivity NF 2]
+        ENEF[Enhanced NEF<br/>Intent-based<br/>closed loop]
+        INTERNAL[AI used internally<br/>where implemented]
         CNF1 --- INTERNAL
         CNF2 --- INTERNAL
       end
-      TF <-->|NF service requests;<br/>capability and monitoring exchange| CNF1
-      TF <-->|NF service requests;<br/>capability and monitoring exchange| CNF2
-      ENEF -. closed-loop interworking .-> AIF
+      TF <-->|NF service requests;<br/>capability and<br/>monitoring exchange| CNF1
+      TF <-->|NF service requests;<br/>capability and<br/>monitoring exchange| CNF2
+      ENEF -. closed-loop<br/>interworking .-> AIF
     end
-    PSD -.-|Logical separation| AID
 ```
 
 **Logical separation is not physical separation.** The separate subsystem may be co-located with core functions, placed at an edge site, or distributed across infrastructure. Physical placement should follow response time and processing scope. Defined interfaces connect the logically distinct components in each placement.
@@ -181,16 +191,16 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph LOGICAL[Logical architecture]
-      CONN[Connectivity functions] <-->|Defined interfaces| AI[Separate AI subsystem]
+      CONN[Connectivity functions] <-->|Defined<br/>interfaces| AI[Separate AI subsystem]
     end
     subgraph PHYSICAL[Possible physical placement]
-      CORE[Core site: core functions and AI co-located]
-      EDGE[Edge site: core functions and AI at edge]
-      DIST[Distributed infrastructure: AI functions across sites]
+      CORE[Core site:<br/>core functions and<br/>AI co-located]
+      EDGE[Edge site:<br/>core functions and<br/>AI at edge]
+      DIST[Distributed<br/>infrastructure: AI<br/>functions across sites]
     end
-    LOGICAL -. may be deployed as .-> CORE
-    LOGICAL -. may be deployed as .-> EDGE
-    LOGICAL -. may be deployed as .-> DIST
+    LOGICAL -. may be<br/>deployed as .-> CORE
+    LOGICAL -. may be<br/>deployed as .-> EDGE
+    LOGICAL -. may be<br/>deployed as .-> DIST
 ```
 
 ## 3. Capabilities common to both variants
@@ -230,20 +240,21 @@ The source's capability categories are: access and intent (1–4), AI capability
 The logical steps stay the same even though the host function changes:
 
 ```mermaid
+%%{init: {"sequence": {"width": 110, "actorMargin": 30}}}%%
 sequenceDiagram
     participant C as UE or AF
-    participant E as Entry / access intermediary
-    participant H as Planner or AI-domain functions
-    participant X as Executor or translator
-    participant N as Connectivity NF
-    participant M as Enhanced NEF / monitoring
+    participant E as Entry /<br/>access<br/>intermediary
+    participant H as Planner or<br/>AI-domain<br/>functions
+    participant X as Executor or<br/>translator
+    participant N as Connectivity<br/>NF
+    participant M as Enhanced<br/>NEF /<br/>monitoring
 
-    C->>E: 1. Submit intent / transport to core
-    E->>H: 2. Deliver intent for interpretation
-    H->>X: 3. Select fulfilment action
-    X->>N: Invoke NF service or procedure
-    N-->>X: Result / service response
-    N-->>M: Capability or monitoring information
+    C->>E: 1. Submit intent /<br/>transport to core
+    E->>H: 2. Deliver intent<br/>for interpretation
+    H->>X: 3. Select<br/>fulfilment action
+    X->>N: Invoke NF service<br/>or procedure
+    N-->>X: Result /<br/>service response
+    N-->>M: Capability or<br/>monitoring<br/>information
     M-->>H: 6. Capability exchange / monitoring feedback
     M-->>C: 7. Intent-based closed-loop exposure
 ```
@@ -253,37 +264,39 @@ For **SV 18.1**, E is the intent-based access intermediary, H is the planner/coo
 ### 3.4 Placement diagrams by variant
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph V181[SV 18.1 — agent functions integrated in the 6G Core]
+      direction TB
       UE1[UE] --> ACCESS[Intent-based access]
       AF1[AF] --> ACCESS
       ACCESS --> PLAN[Planner / coordinator]
+      GOV[Governance<br/>intermediary] -. applies policy .-> PLAN
       PLAN --> EXEC[Executors]
-      EXEC <--> REPO[Repositories: agents and tools]
-      EXEC --> NF[Traditional and AI-capable NFs]
-      PLAN -. capability exchange / monitoring .-> NF
-      GOV[Governance intermediary] -. applies policy .-> PLAN
+      EXEC <--> REPO[Repositories:<br/>agents and tools]
+      EXEC --> NF[Traditional and<br/>AI-capable NFs]
+      PLAN -. capability exchange /<br/>monitoring .-> NF
       NF --> NEF1[Enhanced NEF]
-      NEF1 -. intent-based closed loop .-> ACCESS
+      NEF1 -. intent-based<br/>closed loop .-> ACCESS
     end
 ```
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph CORE[6G Core]
+      direction TB
       subgraph V183[SV 18.3 — operator-managed AI domain]
-        UE2[UE] --> ENTRY[AI-domain entry point]
+        UE2[UE] --> ENTRY[AI-domain<br/>entry point]
         AF2[AF] --> ENTRY
-        ENTRY --> DOMAIN[AI-domain functions]
+        ENTRY --> DOMAIN[AI-domain<br/>functions]
+        SUPPORT[Security, policy<br/>enforcement, context<br/>management] -. governs .-> DOMAIN
         DOMAIN --> TRANS[Translator]
-        SUPPORT[Security, policy enforcement,<br/>context management] -. governs .-> DOMAIN
         SUPPORT -. governs .-> TRANS
       end
       subgraph PS[Logically separate PS domain]
-        TRANS --> CNF[Connectivity NFs]
-        CNF <--> NEF2[Enhanced NEF]
+        CNF[Connectivity NFs] <--> NEF2[Enhanced NEF]
       end
-      NEF2 -. intent-based closed loop .-> DOMAIN
+      TRANS --> CNF
+      NEF2 -. intent-based<br/>closed loop .-> DOMAIN
     end
 ```
 
@@ -306,17 +319,17 @@ For a short-deadline decision based on current NF state, execute inference close
 
 ```mermaid
 sequenceDiagram
-    participant N as Network / connectivity NF
-    participant L as Local AI component
-    participant A as Separate AI subsystem
+    participant N as Network /<br/>connectivity NF
+    participant L as Local AI<br/>component
+    participant A as Separate AI<br/>subsystem
     N->>L: 1. Current NF context
-    A-->>L: Versioned model and operating parameters
+    A-->>L: Versioned model and<br/>operating parameters
     activate L
-    L->>L: 2. Run inference
-    L-->>N: 3. Prediction, recommendation, or bounded result
+    Note over L: 2. Run inference
+    L-->>N: 3. Prediction,<br/>recommendation,<br/>or bounded result
     deactivate L
-    N->>N: 4. Validate result against procedures and operator policy
-    N->>N: 5. Execute authorized network action
+    Note over N: 4. Validate result<br/>against procedures and<br/>operator policy
+    Note over N: 5. Execute authorized<br/>network action
 ```
 
 A sidecar is appropriate only where local context access and execution resources allow the **complete** decision path to meet the required deadline. The source does not assign a universal numeric latency threshold.
@@ -365,14 +378,17 @@ This split is an engineering proposal in the presentation and is explicitly sepa
 One capability can use both arrangements during its lifecycle: shared training and evaluation, local operational inference, network-function execution, and outcome feedback.
 
 ```mermaid
-flowchart LR
-    SAI[Separate AI subsystem] -->|1. Evaluated, versioned model;<br/>objectives, scope and validity| LOCAL[NF and local AI]
-    LOCAL -->|2. Inference on current NF context| LOCAL
-    LOCAL -->|3. Validated result| NF[Responsible NF]
-    NF -->|Authorized execution under NF procedures| NET[Network action]
-    LOCAL -->|4. Measured local outcomes| SAI
-    NF -->|4. Measured network outcomes| SAI
-    SAI -->|Evaluation and shared-model/objective updates| SAI
+flowchart TB
+    SAI[Separate AI subsystem]
+    LOCAL[NF and local AI<br/>2. Inference on current<br/>NF context]
+    NF[Responsible NF]
+    NET[Network action]
+    EVAL[Evaluation and shared-model /<br/>objective updates] <--> SAI
+    SAI -->|1. Evaluated, versioned<br/>model; objectives,<br/>scope and validity| LOCAL
+    LOCAL -->|4. Measured<br/>local outcomes| SAI
+    LOCAL -->|3. Validated<br/>result| NF
+    NF -->|4. Measured<br/>network outcomes| SAI
+    NF -->|Authorized execution<br/>under NF procedures| NET
 ```
 
 The four operational steps are:
@@ -422,61 +438,72 @@ Implementations may differ internally as long as they satisfy the specified exte
 
 ### 7.1 End-to-end functional blueprint
 
+The blueprint is shown in three views. Numbers 1–7 are the common capabilities, whose host depends on SV 18.1 or SV 18.3. "PS domain" means the PS domain / connectivity NFs, and every component belongs to the 6G Core except the UE and the application function.
+
+**View 1: intent handling and governance**
+
 ```mermaid
 flowchart TB
+    accTitle: Blueprint view 1: intent handling and governance
     UE[UE] -->|Intent or request| ENTRY
     AF[Application function] -->|Intent or request| ENTRY
+    subgraph COMMON[Common capabilities]
+      REQUESTS[4. Requests<br/>without intent] --> INTENT[2. Intent handling]
+      LOOP[7. Intent-based<br/>closed loop] -. interworks with .-> INTENT
+      ENTRY[1. Entry point and<br/>intent transport] --> INTENT
+      INTENT --> FULFIL[3. Intent fulfilment]
+      INTENT <--> CAP[5. AI capability<br/>access]
+      GOV[Governance, security and<br/>policy enforcement]
+      GOV -. constrains .-> INTENT
+      GOV -. constrains .-> FULFIL
+      GOV -. constrains .-> CAP
+    end
+```
 
-    subgraph CORE[6G Core — common functional architecture]
-      subgraph COMMON[Common capabilities; host depends on SV 18.1 or SV 18.3]
-        ENTRY[1. Entry point and intent transport] --> INTENT[2. Intent handling]
-        INTENT --> FULFIL[3. Intent fulfilment]
-        REQUESTS[4. Requests without intent] --> INTENT
-        CAP[5. AI capability access] <--> INTENT
-        MON[6. Capability exchange and monitoring]
-        LOOP[7. Intent-based closed loop]
-        GOV[Governance, security and policy enforcement]
-        GOV -. constrains .-> INTENT
-        GOV -. constrains .-> FULFIL
-        GOV -. constrains .-> CAP
-      end
-      subgraph SHARED[Separate logical AI subsystem]
-        ANALYSIS[Network analysis]
-        TRAIN[Model training and evaluation]
-        POLICY[Policy preparation]
-        OBJECTIVES[Objective coordination]
-        TRANSLATOR[Translator function in SV 18.3]
-        ANALYSIS --> TRAIN --> POLICY --> OBJECTIVES
-      end
-      subgraph NETWORK[PS domain / connectivity NFs]
-        NFA[Connectivity NF A]
-        NFB[Connectivity NF B]
-        NEF[Enhanced NEF]
-      end
-      subgraph NEAR[NF-associated inference; optional per NF]
-        LOCAL1[NF A local AI]
-        LOCAL2[NF B local AI]
-      end
-      FULFIL -->|SV 18.1 executors or SV 18.3 translator| TRANSLATOR
-      TRANSLATOR --> NFA
-      TRANSLATOR --> NFB
-      FULFIL --> NFA
-      FULFIL --> NFB
-      NFA <--> LOCAL1
-      NFB <--> LOCAL2
+**View 2: network actions and monitoring**
+
+```mermaid
+flowchart TB
+    accTitle: Blueprint view 2: network actions and monitoring
+    FULFIL[3. Intent fulfilment] -->|SV 18.1 executors or<br/>SV 18.3 translator| TRANSLATOR[Translator function<br/>in SV 18.3]
+    subgraph NETWORK[PS domain]
+      NFA[Connectivity NF A]
+      NFB[Connectivity NF B]
+      NEF[Enhanced NEF]
       NFA --> NEF
       NFB --> NEF
-      MON <--> NFA
-      MON <--> NFB
-      NEF -. intent-based feedback .-> LOOP
-      LOOP -. interworks with .-> INTENT
-      NFA -. measured outcomes / context .-> ANALYSIS
-      NFB -. measured outcomes / context .-> ANALYSIS
-      TRAIN -. selected, versioned models .-> LOCAL1
-      TRAIN -. selected, versioned models .-> LOCAL2
-      POLICY -. scoped policies and operating parameters .-> LOCAL1
-      POLICY -. scoped policies and operating parameters .-> LOCAL2
     end
+    FULFIL --> NFA
+    FULFIL --> NFB
+    TRANSLATOR --> NFA
+    TRANSLATOR --> NFB
+    NFA <--> MON[6. Capability exchange<br/>and monitoring]
+    NFB <--> MON
+    NEF -. intent-based<br/>feedback .-> LOOP[7. Intent-based<br/>closed loop]
+```
+
+**View 3: shared learning and local inference** (models and policies go to the local AI of each NF, and each NF returns outcomes)
+
+```mermaid
+flowchart TB
+    accTitle: Blueprint view 3: shared learning and local inference
+    subgraph NETWORK[PS domain]
+      NFA[Connectivity NF A]
+      NFB[Connectivity NF B]
+    end
+    subgraph SHARED[Separate logical AI subsystem]
+      ANALYSIS[Network analysis] --> TRAIN[Model training<br/>and evaluation]
+      TRAIN --> POLICY[Policy preparation]
+      POLICY --> OBJECTIVES[Objective<br/>coordination]
+    end
+    subgraph NEAR[NF-associated inference; optional per NF]
+      LOCAL1[NF A local AI]
+      LOCAL2[NF B local AI]
+    end
+    NETWORK -. measured outcomes /<br/>context .-> ANALYSIS
+    TRAIN -. selected,<br/>versioned models .-> NEAR
+    POLICY -. scoped policies<br/>and operating<br/>parameters .-> NEAR
+    NETWORK <-->|each NF with its own local AI| NEAR
 ```
 
 The diagram brings the source's six summary points together: AI can run within or beside NFs and in a separate logical subsystem; local inference is for real-time decisions when the whole path meets its deadline; the subsystem supports non-real-time work and broader coordination; context, models, policy, and feedback connect the arrangements through defined interfaces; task properties and operator policy select placement; intent, capability access, and closed-loop operation apply to both variants.
