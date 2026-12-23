@@ -179,7 +179,7 @@ flowchart TB
     subgraph amfBoundary["AMF / ME security boundary"]
         amf[AMF]
     end
-    subgraph ranBoundary["aNB / ME security boundary"]
+    subgraph ranBoundary["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;aNB / ME security boundary"]
         ank["K_aNB / NH"]
         krrc["K_RRC"]
         kup["K_UP"]

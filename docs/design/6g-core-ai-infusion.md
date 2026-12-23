@@ -17,7 +17,7 @@ The proposed 6G Core supports two coexisting placements:
 
 Both arrangements share context, model, policy, capability access, monitoring, intent handling, and feedback concepts through defined exchanges. The task properties and operator policy determine placement. Training and broad coordination may be central/shared while inference and execution remain close to the responsible NF.
 
-**Request and action path:**
+**Request and action path** ("PS domain" means the PS domain / connectivity functions):
 
 ```mermaid
 flowchart TB
@@ -25,12 +25,12 @@ flowchart TB
     AF[Application function] --> ENTRY
     UE[UE] --> ENTRY
 
-    subgraph AID[Separate AI subsystem]
+    subgraph AID["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Separate AI subsystem"]
       ENTRY[Intent entry<br/>and transport] --> INTENT[Intent handling<br/>and coordination]
       INTENT --> TRANS[Translator function]
     end
     INTENT --> ACTION[Intent fulfilment /<br/>NF service invocation]
-    subgraph PSD[PS domain / connectivity functions]
+    subgraph PSD[PS domain]
       NF1[Connectivity NF 1]
       NF2[Connectivity NF 2]
       NEF[Enhanced NEF /<br/>closed-loop exposure]
@@ -198,9 +198,7 @@ flowchart TB
       EDGE[Edge site:<br/>core functions and<br/>AI at edge]
       DIST[Distributed<br/>infrastructure: AI<br/>functions across sites]
     end
-    LOGICAL -. may be<br/>deployed as .-> CORE
-    LOGICAL -. may be<br/>deployed as .-> EDGE
-    LOGICAL -. may be<br/>deployed as .-> DIST
+    LOGICAL -. may be deployed as any of these .-> PHYSICAL
 ```
 
 ## 3. Capabilities common to both variants
@@ -491,7 +489,7 @@ flowchart TB
       NFA[Connectivity NF A]
       NFB[Connectivity NF B]
     end
-    subgraph SHARED[Separate logical AI subsystem]
+    subgraph SHARED["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Separate logical AI subsystem"]
       ANALYSIS[Network analysis] --> TRAIN[Model training<br/>and evaluation]
       TRAIN --> POLICY[Policy preparation]
       POLICY --> OBJECTIVES[Objective<br/>coordination]

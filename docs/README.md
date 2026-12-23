@@ -338,12 +338,12 @@ flowchart TB
         eNB["eNodeB<br/>LTE base station"]
     end
 
-    subgraph Control4G["EPC control"]
+    subgraph Control4G["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;EPC control"]
         MME["MME<br/>Mobility and attach"]
         HSS["HSS<br/>Subscriber and auth data"]
     end
 
-    subgraph Gateways4G["EPC gateways"]
+    subgraph Gateways4G["EPC gateways&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;"]
         SGW["SGW<br/>Serving gateway"]
         PGW["PGW<br/>PDN gateway / PCEF"]
     end
@@ -573,7 +573,7 @@ flowchart TB
     accTitle: ZTA management access and the separate user-data path
     PEP["Policy Enforcement Point<br/>(PEP)<br/>ZTNA gateway / admin proxy"]
 
-    subgraph Management["Management plane"]
+    subgraph Management["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Management plane"]
         PAM["PAM / bastion"]
         Ops["Operations consoles<br/>and admin APIs"]
     end

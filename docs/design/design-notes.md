@@ -106,10 +106,7 @@ flowchart TB
     AMF -.->|"Authorized<br/>outcomes / events"| Hub
     SMF -.->|"Policy /<br/>session events"| Hub
     NRF -.->|"NF identity /<br/>discovery events"| Hub
-    PEP -.-> AMF2
-    PEP -.-> PCF2
-    PEP -.-> SMF2
-    PEP -.-> NEF2
+    PEP -.-> Targets
 ```
 
 Subscriber authentication remains the UE–AMF/AUSF/UDM procedure. Hub posture and risk evaluation is a separate input to supported admission or policy controls; the Hub does not handle subscriber keys or authentication vectors. Dotted Hub links are illustrative, operator-defined integrations. User traffic continues through the RAN, UPF, and data network, never through the Hub.

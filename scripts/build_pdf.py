@@ -201,31 +201,6 @@ RENDER = """
     const box = holder.querySelector('svg').viewBox.baseVal;
     return {svg, scale: Math.min(1, 665 / box.width, 775 / box.height)};
   };
-  // Move a box title to whichever side keeps it clear of the arrows.
-  const clearTitles = svg => {
-    const points = [];
-    for (const path of svg.querySelectorAll('.edgePaths path')) {
-      const matrix = path.getScreenCTM();
-      for (let at = 0; at <= path.getTotalLength(); at += 3)
-        points.push(path.getPointAtLength(at).matrixTransform(matrix));
-    }
-    for (const cluster of svg.querySelectorAll('.cluster')) {
-      const label = cluster.querySelector('.cluster-label');
-      const frame = cluster.querySelector('rect').getBBox();
-      const place = label.transform.baseVal.getItem(0);
-      const {e: center, f: top} = place.matrix;
-      const right = frame.x + frame.width - label.getBBox().width - 8;
-      const hits = x => {
-        place.setTranslate(x, top);
-        const box = label.getBoundingClientRect();
-        return points.filter(p => p.x > box.left - 2 && p.x < box.right + 2
-          && p.y > box.top && p.y < box.bottom).length;
-      };
-      const [best] = [center, frame.x + 8, right]
-        .map(x => ({x, hits: hits(x)})).sort((a, b) => a.hits - b.hits);
-      place.setTranslate(best.x, top);
-    }
-  };
   for (const target of document.querySelectorAll('figure .mermaid')) {
     try {
       const source = target.textContent;
@@ -239,7 +214,6 @@ RENDER = """
       const svg = target.querySelector('svg');
       // Slightly below full size, diagram text matches the body text.
       svg.style.width = svg.viewBox.baseVal.width * Math.min(0.78, best.scale) + 'px';
-      clearTitles(svg);
     } catch (error) { target.textContent = 'DIAGRAM ERROR ' + error; }
   }
 })();

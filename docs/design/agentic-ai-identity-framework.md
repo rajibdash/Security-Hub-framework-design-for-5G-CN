@@ -46,7 +46,7 @@ flowchart TB
     accTitle: Agent discovery and identity
     Agent["Agent instance"]
 
-    subgraph TrustServices["Identity and trust services"]
+    subgraph TrustServices["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Identity and trust services"]
         ANS["Capability<br/>discovery service"]
         Issuer["Credential issuer /<br/>trust registry"]
         Resolver["DID resolver /<br/>identity registry"]
@@ -97,7 +97,7 @@ flowchart TB
         Platform["Orchestration<br/>and attestation"]
     end
 
-    subgraph Hub["Security Hub"]
+    subgraph Hub["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Security Hub"]
         PIP["Policy information<br/>points"]
         PAP["Policy<br/>administration"]
         PDP["Policy decision point"]
