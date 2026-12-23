@@ -27,7 +27,7 @@ This document proposes a Network Security Hub that assesses and clears devices b
 
 The design targets alignment with 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001 security requirements. It applies defense in depth across the device, access network, 5G core, cloud/virtualization, management, and governance planes.
 
-## Security technology recommendations
+## Security technologies in detail
 
 The architecture should be implemented with layered security technologies rather than relying on any single control. The following recommendations map to the Hub and the surrounding 5G/EPC environment.
 

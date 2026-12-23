@@ -35,6 +35,7 @@ def main() -> None:
             "LICENSE",
             "docs/guides/ai-agents.md",
             "docs/README.md",
+            "docs/conclusion.md",
             "docs/design/6g-access-stratum-security.md",
             "docs/design/6g-core-ai-infusion.md",
             "docs/design/agentic-ai-identity-framework.md",

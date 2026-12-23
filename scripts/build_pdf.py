@@ -6,7 +6,8 @@ Description: Build the consolidated PDF edition from the repository Markdown.
 
 Requires Google Chrome or Chromium plus ``pip install markdown-it-py pygments
 pypdf``. Mermaid is loaded from a pinned CDN URL unless ``--mermaid`` names a
-local copy of ``mermaid.min.js``.
+local copy of ``mermaid.min.js``. The document is printed repeatedly until the
+page numbers in its contents list match the finished pages.
 """
 
 from __future__ import annotations
@@ -19,11 +20,13 @@ import re
 import shutil
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
@@ -35,31 +38,121 @@ OUTPUT = ROOT / "docs" / "security-hub-framework-design-for-5g-core-networks.pdf
 REPOSITORY = "https://github.com/rajibdash/Security-Hub-framework-design-for-5G-CN"
 MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
 TITLE = "Security Hub Framework Design for 5G Core Networks"
-SOURCES = (
-    ("README.md", "Repository overview and standards map"),
-    ("docs/README.md", "Complete 5G Core Security Hub design"),
-    ("docs/design/design-notes.md", "Implementation design notes"),
-    ("docs/reference-synthesis.md", "Security reference synthesis"),
-    ("docs/design/6g-access-stratum-security.md", "6G access-stratum security"),
-    ("docs/design/6g-core-ai-infusion.md", "AI infusion in the 6G Core"),
-    (
+
+
+@dataclass(frozen=True)
+class Part:
+    label: str
+    title: str
+    source: str
+    summary: str
+    sections: tuple[str, ...] = ()  # Level-two headings to print; empty means all
+
+    @property
+    def number(self) -> str:
+        return self.label.split()[-1]
+
+    @property
+    def anchor(self) -> str:
+        return f"part-{self.number.lower()}"
+
+
+PARTS = (
+    Part(
+        "Part 1",
+        "Overview and Background",
+        "README.md",
+        "Explains why a Security Hub is needed: operational resilience, AI-related "
+        "cryptographic risk, and the move to post-quantum cryptography. It then lists "
+        "the telecom security standards that the design builds on.",
+        ("Overview", "Background", "Mission-Critical Standards"),
+    ),
+    Part(
+        "Part 2",
+        "Security Hub Design for 5G Core Networks",
+        "docs/README.md",
+        "The main design. It covers recommended technologies, layered controls, the 5G "
+        "SA, EPC, and EN-DC network flows, zero-trust access, cyberphysical security, "
+        "and a review of 5G control-plane and user-plane vulnerabilities.",
+    ),
+    Part(
+        "Part 3",
+        "Implementation Design Notes",
+        "docs/design/design-notes.md",
+        "Turns the design into components. It describes where the Hub sits, how it "
+        "integrates with each network function, how data is handled, and how an "
+        "untrusted device is held in a quarantine slice.",
+    ),
+    Part(
+        "Part 4",
+        "Agentic AI Identity and Access Management",
         "docs/design/agentic-ai-identity-framework.md",
-        "Agentic AI identity and access management",
+        "Shows how AI agents receive verifiable identities, narrow and short-lived "
+        "permissions, and coordinated revocation, and gives a phased plan for adding "
+        "these controls around a 5G core.",
     ),
-    (
+    Part(
+        "Part 5",
+        "6G Access-Stratum Security",
+        "docs/design/6g-access-stratum-security.md",
+        "Looks ahead to 6G radio security: 256-bit algorithms, authenticated "
+        "encryption, protection of MAC control elements, signed system information "
+        "against false base stations, and key separation.",
+    ),
+    Part(
+        "Part 6",
+        "AI Infusion in the 6G Core",
+        "docs/design/6g-core-ai-infusion.md",
+        "Compares AI placed inside network functions with a separate AI subsystem, and "
+        "proposes how both can work together while each network function keeps its "
+        "authority over network actions.",
+    ),
+    Part(
+        "Part 7",
+        "OTA Bit-Flip Simulation Design",
         "docs/design/ota-bit-flip-simulation-design.md",
-        "OTA bit-flip simulation software design",
+        "Specifies a safe, isolated simulation of bit-flipping attacks on encrypted 5G "
+        "traffic, with worked examples, outcome metrics, acceptance gates, and the "
+        "status of the current implementation.",
     ),
-    ("docs/guides/ai-agents.md", "AI agents and ML baseline"),
+    Part(
+        "Part 8",
+        "AI Agents and ML Baseline Guide",
+        "docs/guides/ai-agents.md",
+        "A practical guide to the prototype code: safety boundaries, components, "
+        "training the baseline model, and running the demonstrations.",
+    ),
+    Part(
+        "Part 9",
+        "Conclusion",
+        "docs/conclusion.md",
+        "Summarizes what the design establishes, what the prototype shows, the limits "
+        "of the work, and the recommended next steps.",
+    ),
+    Part(
+        "Appendix A",
+        "Security Reference Synthesis",
+        "docs/reference-synthesis.md",
+        "Summarizes the source publications, their limits, and what each one means for "
+        "the Security Hub design.",
+    ),
+    Part(
+        "Appendix B",
+        "Repository Guide and Sources",
+        "README.md",
+        "Lists the commands for getting started, the files in the repository, and the "
+        "reference links.",
+        ("Getting Started", "Repository Structure", "Reference Material"),
+    ),
 )
 
 STYLE = """
-@page { size: A4; margin: 18mm 16mm 18mm;
-  @top-left { content: "Security Hub Framework"; font: 8pt Helvetica, Arial, sans-serif; color: #5b6b7c; }
+@page { size: A4; margin: 20mm 17mm 18mm;
+  @top-left { content: "Security Hub Framework Design for 5G Core Networks"; font: 8pt Helvetica, Arial, sans-serif; color: #5b6b7c; }
   @bottom-left { content: "Rajib Dash | EDITION_DATE"; font: 8pt Helvetica, Arial, sans-serif; color: #5b6b7c; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Helvetica, Arial, sans-serif; color: #5b6b7c; } }
 @page cover { @top-left { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
-@page wide { size: A4 landscape; }
+PART_PAGES
 * { box-sizing: border-box; }
 body { font: 10pt/1.5 Helvetica, Arial, sans-serif; color: #1c2733; margin: 0; }
 .cover { page: cover; padding-top: 55mm; }
@@ -80,30 +173,43 @@ pre { background: #f6f8fa; border: 1px solid #d6dde5; padding: 3mm; font: 7.6pt/
 pre code { font: inherit; background: none; } pre.diagram-text { font-size: 6.6pt; white-space: pre; break-inside: avoid; }
 blockquote { margin: 3mm 0; padding: 1mm 4mm; border-left: 3px solid #9db4cc; color: #44566a; }
 figure { margin: 5mm 0; text-align: center; break-inside: avoid; }
-figure svg { max-width: 100% !important; height: auto; max-height: 225mm; }
-figure.wide { page: wide; break-before: page; break-after: page; margin: 0; }
-figure.wide svg { width: 100%; max-height: 150mm; } figure h2, figure h3, figure h4 { text-align: left; margin-top: 0; }
-.toc ol { list-style: none; padding-left: 0; } .toc ol ol { padding-left: 6mm; font-size: 9pt; }
-.toc > ol > li { margin-top: 3mm; font-weight: bold; break-inside: avoid; } .toc ol ol li { font-weight: normal; }
+figure svg { max-width: 100% !important; height: auto; max-height: 205mm; }
+figcaption { font-size: 8.5pt; color: #44566a; margin-top: 2mm; }
+.opener { border-left: 5px solid #12395f; background: #eef3f8; padding: 6mm 7mm; margin-bottom: 8mm; break-inside: avoid; }
+.opener .label { font-size: 10pt; color: #44566a; } .opener h1 { border: 0; margin: 1mm 0 3mm; padding: 0; font-size: 22pt; }
+.opener p { margin: 0; } .opener .source { font-size: 8.5pt; color: #44566a; margin-top: 3mm; }
+.toc a { display: flex; align-items: baseline; color: #1c2733; break-inside: avoid; }
+.toc a i { flex: 1; min-width: 6mm; border-bottom: 1px dotted #8b9aab; margin: 0 2mm; }
+.toc a b { font-weight: inherit; min-width: 7mm; text-align: right; }
+.toc .part { font-weight: bold; color: #12395f; margin-top: 3.5mm; break-after: avoid; }
+.toc .l2 { padding-left: 6mm; font-size: 9.5pt; } .toc .l3 { padding-left: 14mm; font-size: 8.5pt; color: #44566a; }
+.guide { font-size: 8pt; line-height: 1.35; } .guide td, .guide th { padding: 1.1mm 2mm; }
+td.page { text-align: right; white-space: nowrap; }
 """
 
 RENDER = """
 (async () => {
   mermaid.initialize({startOnLoad: false, theme: 'default', flowchart: {useMaxWidth: true}});
   let index = 0;
-  for (const figure of document.querySelectorAll('figure')) {
+  const draw = async source => {
+    const {svg} = await mermaid.render('diagram' + index++, source);
+    const holder = document.createElement('div');
+    holder.innerHTML = svg;
+    const box = holder.querySelector('svg').viewBox.baseVal;
+    return {svg, scale: Math.min(1, 665 / box.width, 775 / box.height)};
+  };
+  for (const target of document.querySelectorAll('figure .mermaid')) {
     try {
-      const result = await mermaid.render('diagram' + index++, figure.textContent);
-      figure.innerHTML = result.svg;
-      const box = figure.querySelector('svg').viewBox.baseVal;
-      if (box.width > 1300 && box.width > 1.5 * box.height) {
-        figure.classList.add('wide');
-        const heading = figure.previousElementSibling;
-        if (heading && /^H[2-6]$/.test(heading.tagName)) figure.prepend(heading);
+      const source = target.textContent;
+      let best = await draw(source);
+      // Print wide left-to-right flows top-down when that makes them larger.
+      if (best.scale < 0.6 && /^\\s*flowchart LR/.test(source)) {
+        const tall = await draw(source.replace('flowchart LR', 'flowchart TB'));
+        if (tall.scale > best.scale) best = tall;
       }
-    } catch (error) { document.body.dataset.failed = String(error); figure.textContent = 'DIAGRAM ERROR ' + error; }
+      target.innerHTML = best.svg;
+    } catch (error) { target.textContent = 'DIAGRAM ERROR ' + error; }
   }
-  document.body.dataset.rendered = index;
 })();
 """
 
@@ -113,11 +219,12 @@ def slugify(text: str) -> str:
     return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
 
 
-def document_id(source: str) -> str:
-    return "doc-" + re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-")
+def section_anchor(source: str, slug: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-") + "--" + slug
 
 
-def resolve_link(source: str, target: str, known: set[str]) -> str:
+def resolve_link(source: str, target: str, anchors: set[str]) -> str:
+    """Point links at the matching place in the PDF, or else at the repository."""
     if re.match(r"[a-z]+:", target):
         return target
     path, _, fragment = target.partition("#")
@@ -126,94 +233,220 @@ def resolve_link(source: str, target: str, known: set[str]) -> str:
         if path
         else source
     )
-    if unquote(resolved) in known:
-        return f"#{document_id(resolved)}" + (f"--{fragment}" if fragment else "")
+    if fragment and section_anchor(unquote(resolved), fragment) in anchors:
+        return "#" + section_anchor(unquote(resolved), fragment)
+    for part in PARTS:
+        if not fragment and part.source == unquote(resolved) and not part.sections:
+            return "#" + part.anchor
     kind = "tree" if path.endswith("/") else "blob"
-    return f"{REPOSITORY}/{kind}/main/{resolved}"
+    suffix = f"#{fragment}" if fragment else ""
+    return f"{REPOSITORY}/{kind}/main/{resolved}{suffix}"
 
 
 def render_code(content: str, language: str) -> str:
-    if language == "mermaid":
-        return f"<figure>{html.escape(content)}</figure>"
     if language in ("", "text"):
-        widest = max(map(len, content.splitlines()), default=0)
-        css = ' class="diagram-text"' if widest > 90 else ""
-        return f"<pre{css}><code>{html.escape(content)}</code></pre>"
+        lines = content.splitlines()
+        wide = max(map(len, lines), default=0) > 90
+        css = ' class="diagram-text"' if wide else ""
+        # A block taller than a page has to be allowed to break.
+        style = ' style="break-inside: auto"' if len(lines) > 60 else ""
+        return f"<pre{css}{style}><code>{html.escape(content)}</code></pre>"
     try:
         return highlight(content, get_lexer_by_name(language), HtmlFormatter())
     except ClassNotFound:
         return f"<pre><code>{html.escape(content)}</code></pre>"
 
 
-def render_document(source: str, known: set[str]) -> tuple[str, list[tuple[str, str]]]:
+@dataclass(frozen=True)
+class Entry:
+    level: int
+    anchor: str
+    title: str
+
+
+def heading_text(token: Token) -> str:
+    return "".join(
+        child.content
+        for child in token.children or []
+        if child.type in ("text", "code_inline")
+    )
+
+
+class Numbering:
+    """Number headings within a part, keeping numbers the source already has."""
+
+    def __init__(self, part: Part, titles: list[str]) -> None:
+        self._prefix = part.number
+        self._numbered = any(re.match(r"\d+\. ", title) for title in titles)
+        self._section = self._subsection = 0
+
+    def apply(self, level: int, title: str) -> str:
+        if self._numbered:
+            match = re.match(r"(\d+(?:\.\d+)?)\.? (.+)", title)
+            return f"{self._prefix}.{match[1]} {match[2]}" if match else title
+        if level == 2:
+            self._section, self._subsection = self._section + 1, 0
+            return f"{self._prefix}.{self._section} {title}"
+        self._subsection += 1
+        return f"{self._prefix}.{self._section}.{self._subsection} {title}"
+
+
+def parse(part: Part) -> list[Token]:
+    text = (ROOT / part.source).read_text(encoding="utf-8")
+    # The part opener replaces the centered title, badges, and author line.
+    text = re.sub(r"^<h1 .*</h1>\n", "", text)
+    text = re.sub(r"^<p align.*?</p>\n", "", text, flags=re.MULTILINE | re.DOTALL)
+    tokens = MarkdownIt("commonmark", {"html": True}).enable("table").parse(text)
+    if not part.sections:
+        return tokens
+    grouped: dict[str, list[Token]] = {}
+    current = None
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open" and token.tag == "h2":
+            current = heading_text(tokens[index + 1])
+        if current in part.sections:
+            grouped.setdefault(current, []).append(token)
+    return [token for name in part.sections for token in grouped[name]]
+
+
+def heading_anchors(part: Part, tokens: list[Token]) -> dict[int, str]:
+    seen: dict[str, int] = {}
+    anchors = {}
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open":
+            slug = slugify(heading_text(tokens[index + 1]))
+            count = seen.get(slug, 0)
+            seen[slug] = count + 1
+            anchors[index] = section_anchor(
+                part.source, slug + (f"-{count}" if count else "")
+            )
+    return anchors
+
+
+def render_part(
+    part: Part, tokens: list[Token], ids: dict[int, str], anchors: set[str]
+) -> tuple[str, list[Entry], list[Entry]]:
+    sections, diagrams = [], []
+    numbering = Numbering(
+        part, [heading_text(tokens[i + 1]) for i in ids if tokens[i].tag == "h2"]
+    )
+    heading = part.title
+    for index, token in enumerate(tokens):
+        if index in ids:
+            token.attrSet("id", ids[index])
+            heading = title = heading_text(tokens[index + 1])
+            level = int(token.tag[1])
+            if level <= 3:
+                numbered = numbering.apply(level, title)
+                if numbered != title:
+                    text = Token("text", "", 0, content=numbered)
+                    tokens[index + 1].children = [text]
+                heading = re.sub(r"^[\dA-Z]+(\.\d+)+ ", "", numbered)
+                # Unnumbered subsections, such as figure titles, would clutter the list.
+                if level == 2 or numbered != title:
+                    sections.append(Entry(level, ids[index], numbered))
+        elif token.type == "fence" and token.info.strip() == "mermaid":
+            anchor = f"{part.anchor}-diagram-{len(diagrams) + 1}"
+            repeats = sum(entry.title.startswith(heading) for entry in diagrams)
+            caption = heading + (f" ({repeats + 1})" if repeats else "")
+            diagrams.append(Entry(2, anchor, caption))
+            token.type, token.content = "html_block", (
+                f'<figure id="{anchor}"><div class="mermaid">'
+                f"{html.escape(token.content)}</div>"
+                f"<figcaption>{html.escape(caption)}</figcaption></figure>"
+            )
+        for child in token.children or []:
+            if child.type == "link_open":
+                href = resolve_link(part.source, str(child.attrGet("href")), anchors)
+                child.attrSet("href", href)
     markdown = MarkdownIt("commonmark", {"html": True}).enable("table")
     markdown.add_render_rule(
         "fence",
-        lambda _self, tokens, index, _options, _env: render_code(
-            tokens[index].content, tokens[index].info.strip()
+        lambda _self, items, i, _options, _env: render_code(
+            items[i].content, items[i].info.strip()
         ),
     )
-    text = (ROOT / source).read_text(encoding="utf-8")
-    # Badges are live web images; they carry no information in print.
-    text = re.sub(r'^  <a href=.*<img .*\n', "", text, flags=re.MULTILINE)
-    tokens = markdown.parse(text)
-    prefix, seen, sections = document_id(source), {}, []
-    for index, token in enumerate(tokens):
-        if token.type == "heading_open":
-            inline = tokens[index + 1]
-            title = "".join(
-                child.content
-                for child in inline.children or []
-                if child.type in ("text", "code_inline")
-            )
-            slug = slugify(title)
-            count = seen.get(slug, 0)
-            seen[slug] = count + 1
-            anchor = f"{prefix}--{slug}" + (f"-{count}" if count else "")
-            token.attrSet("id", anchor)
-            if token.tag == "h2":
-                sections.append((anchor, title))
-        for child in token.children or []:
-            if child.type == "link_open":
-                child.attrSet(
-                    "href", resolve_link(source, str(child.attrGet("href")), known)
-                )
     body = markdown.renderer.render(tokens, markdown.options, {})
-    return f'<article id="{prefix}">{body}</article>', sections
-
-
-def build_html(edition: str, mermaid: str) -> tuple[str, int]:
-    known = {source for source, _ in SOURCES}
-    articles, contents = [], []
-    for source, label in SOURCES:
-        article, sections = render_document(source, known)
-        articles.append(article)
-        items = "".join(
-            f'<li><a href="#{anchor}">{html.escape(title)}</a></li>'
-            for anchor, title in sections
-        )
-        contents.append(
-            f'<li><a href="#{document_id(source)}">{html.escape(label)}</a>'
-            f"<ol>{items}</ol></li>"
-        )
-    included = "".join(
-        f"<tr><td>{html.escape(label)}</td><td><code>{source}</code></td></tr>"
-        for source, label in SOURCES
+    opener = (
+        f'<div class="opener"><div class="label">{part.label}</div>'
+        f"<h1>{html.escape(part.title)}</h1><p>{html.escape(part.summary)}</p>"
+        f'<p class="source">Source: <code>{part.source}</code></p></div>'
     )
-    body = "".join(articles)
-    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
-<style>{STYLE.replace("EDITION_DATE", edition)}{HtmlFormatter().get_style_defs(".highlight")}</style></head><body>
+    article = (
+        f'<article id="{part.anchor}" style="page: {part.anchor}">{opener}{body}</article>'
+    )
+    return article, sections, diagrams
+
+
+class Book:
+    """The rendered document; only the page numbers change between passes."""
+
+    def __init__(self, edition: str, mermaid: str) -> None:
+        self.edition, self.mermaid = edition, mermaid
+        parsed = [(part, parse(part)) for part in PARTS]
+        identifiers = [heading_anchors(part, tokens) for part, tokens in parsed]
+        anchors = {anchor for ids in identifiers for anchor in ids.values()}
+        self.parts = [
+            (part, *render_part(part, tokens, ids, anchors))
+            for (part, tokens), ids in zip(parsed, identifiers)
+        ]
+        self.diagrams = [entry for *_, found in self.parts for entry in found]
+        self.anchors = [
+            anchor
+            for part, _, sections, found in self.parts
+            for anchor in (part.anchor, *(e.anchor for e in (*sections, *found)))
+        ]
+
+    def html(self, pages: dict[str, int]) -> str:
+        def row(css: str, anchor: str, title: str) -> str:
+            return (
+                f'<a class="{css}" href="#{anchor}"><span>{html.escape(title)}</span>'
+                f"<i></i><b>{pages.get(anchor, 0)}</b></a>"
+            )
+
+        contents = "".join(
+            row("part", part.anchor, f"{part.label}. {part.title}")
+            + "".join(row(f"l{e.level}", e.anchor, e.title) for e in sections)
+            for part, _, sections, _ in self.parts
+        )
+        figures = "".join(
+            row("part", part.anchor, f"{part.label}. {part.title}")
+            + "".join(row("l2", e.anchor, e.title) for e in found)
+            for part, _, _, found in self.parts
+            if found
+        )
+        glance = "".join(
+            f'<tr><td><a href="#{part.anchor}">{part.label}</a></td>'
+            f"<td><strong>{html.escape(part.title)}</strong><br>"
+            f"{html.escape(part.summary)}</td>"
+            f'<td class="page">{pages.get(part.anchor, 0)}</td></tr>'
+            for part in PARTS
+        )
+        part_pages = "".join(
+            f'@page {part.anchor} {{ @top-right {{ content: "{part.label}: '
+            f'{part.title}"; font: 8pt Helvetica, Arial, sans-serif; color: #5b6b7c; }} '
+            "@top-left { content: none; } }\n"
+            for part in PARTS
+        )
+        style = STYLE.replace("EDITION_DATE", self.edition).replace(
+            "PART_PAGES", part_pages
+        )
+        body = "".join(article for _, article, _, _ in self.parts)
+        return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
+<style>{style}{HtmlFormatter().get_style_defs(".highlight")}</style></head><body>
 <section class="cover"><h1>{TITLE}</h1>
 <div class="sub">Architecture, mission-critical security, AI-enabled operations, 6G research directions, and implementation guidance</div>
-<dl><dt>Author</dt><dd>Rajib Dash</dd><dt>Edition</dt><dd>{edition}, draft technical design</dd>
+<dl><dt>Author</dt><dd>Rajib Dash</dd><dt>Edition</dt><dd>{self.edition}, draft technical design</dd>
 <dt>Repository</dt><dd><a href="{REPOSITORY}">{REPOSITORY.removeprefix("https://")}</a></dd></dl></section>
-<section class="front"><h2>About this edition</h2>
-<p>This document consolidates the repository's Markdown documentation, including its diagrams, tables, and code examples. It is a research design and an isolated software prototype, not a production 5G security product or evidence of standards compliance.</p>
-<p>Third-party reference PDFs are linked rather than reproduced. Check standards and external publications against the applicable edition before implementation.</p>
-<table><thead><tr><th>Part</th><th>Source file</th></tr></thead><tbody>{included}</tbody></table></section>
-<section class="front toc"><h2>Contents</h2><ol>{"".join(contents)}</ol></section>
-{body}<script src="{html.escape(mermaid)}"></script><script>{RENDER}</script></body></html>"""
-    return page, body.count("<figure>")
+<section class="front"><h2>About This Document</h2>
+<p>This document proposes a Network Security Hub that assesses and clears devices before they access a 5G Core network. It describes the design, the supporting research, and a small software prototype.</p>
+<p>It is a research design and an isolated prototype, not a production 5G security product or evidence of standards compliance. Check standards and external publications against the applicable edition before implementation.</p>
+<p>Sections are numbered by part. Where the text of a part mentions another section by number, it means a section of the same part: "Section 5" in Part 7 is section 7.5.</p>
+<h2>Document Guide</h2>
+<table class="guide"><thead><tr><th style="width: 23mm">Part</th><th>What it covers</th><th style="width: 14mm">Page</th></tr></thead><tbody>{glance}</tbody></table></section>
+<section class="front toc"><h2>Table of Contents</h2>{contents}</section>
+<section class="front toc"><h2>List of Diagrams</h2>{figures}</section>
+{body}<script src="{html.escape(self.mermaid)}"></script><script>{RENDER}</script></body></html>"""
 
 
 def find_browser() -> str:
@@ -228,6 +461,40 @@ def find_browser() -> str:
     raise SystemExit("Chrome or Chromium not found; set the CHROME variable")
 
 
+def print_pdf(page: str, output: Path) -> None:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
+        source = Path(directory) / "book.html"
+        source.write_text(page, encoding="utf-8")
+        subprocess.run(
+            [
+                find_browser(),
+                "--headless=new",
+                "--disable-gpu",
+                "--allow-file-access-from-files",
+                f"--user-data-dir={directory}/profile",
+                "--virtual-time-budget=60000",
+                "--no-pdf-header-footer",
+                "--generate-pdf-document-outline",
+                f"--print-to-pdf={output}",
+                source.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
+            timeout=120,
+        )
+
+
+def page_numbers(reader: PdfReader, anchors: list[str]) -> dict[str, int]:
+    destinations = reader.named_destinations
+    pages = {}
+    for anchor in anchors:
+        destination = destinations.get(anchor) or destinations.get("/" + anchor)
+        if destination is None:
+            raise SystemExit(f"no page found for {anchor}")
+        pages[anchor] = reader.get_destination_page_number(destination) + 1
+    return pages
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the consolidated PDF edition.")
     parser.add_argument("--mermaid", type=Path, help="local mermaid.min.js")
@@ -235,32 +502,20 @@ def main() -> None:
     args = parser.parse_args()
     mermaid = args.mermaid.resolve().as_uri() if args.mermaid else MERMAID
     today = date.today()
-    page, diagrams = build_html(f"{today.day} {today:%B %Y}", mermaid)
+    book = Book(f"{today.day} {today:%B %Y}", mermaid)
 
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
-        source, raw = Path(directory) / "book.html", Path(directory) / "book.pdf"
-        source.write_text(page, encoding="utf-8")
-        browser = [
-            find_browser(),
-            "--headless=new",
-            "--disable-gpu",
-            "--allow-file-access-from-files",
-            f"--user-data-dir={directory}/profile",
-            "--virtual-time-budget=60000",
-        ]
-        subprocess.run(
-            [
-                *browser,
-                "--no-pdf-header-footer",
-                "--generate-pdf-document-outline",
-                f"--print-to-pdf={raw}",
-                source.as_uri(),
-            ],
-            check=True,
-            capture_output=True,
-            timeout=120,
-        )
-        reader = PdfReader(raw)
+    with tempfile.TemporaryDirectory() as directory:
+        raw = Path(directory) / "book.pdf"
+        pages = {anchor: 100 for anchor in book.anchors}
+        for _ in range(4):
+            print_pdf(book.html(pages), raw)
+            reader = PdfReader(raw)
+            found = page_numbers(reader, book.anchors)
+            if found == pages:
+                break
+            pages = found
+        else:
+            raise SystemExit("page numbers did not settle")
         text = "".join(page.extract_text() for page in reader.pages)
         if "DIAGRAM ERROR" in text or "flowchart LR" in text:
             raise SystemExit("at least one Mermaid diagram did not render")
@@ -274,7 +529,10 @@ def main() -> None:
         )
         args.output.parent.mkdir(parents=True, exist_ok=True)
         writer.write(args.output)
-    print(f"Created {args.output}: {len(reader.pages)} pages, {diagrams} diagrams")
+    print(
+        f"Created {args.output}: {len(reader.pages)} pages, "
+        f"{len(book.diagrams)} diagrams"
+    )
 
 
 if __name__ == "__main__":

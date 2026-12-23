@@ -142,6 +142,7 @@ This is a research prototype, not a production security product. See the [AI age
 | [Full PDF edition](docs/security-hub-framework-design-for-5g-core-networks.pdf) | Consolidated, print-formatted documentation authored by Rajib Dash |
 | [Customer delivery guide](DELIVERY.md) | Package contents, installation, demonstrations, and limitations |
 | [AI agents and ML baseline](docs/guides/ai-agents.md) | Runnable, defensive reference code for intent, placement, governance, inference, analysis, and model training |
+| [Conclusion](docs/conclusion.md) | Main conclusions, limits of the work, and recommended next steps |
 | [Security reference synthesis](docs/reference-synthesis.md) | Findings from the reference material and what they mean for the Hub |
 
 ### Design Documents
@@ -177,6 +178,7 @@ This is a research prototype, not a production security product. See the [AI age
 │   ├── guides/
 │   │   └── ai-agents.md                                        # AI agent and ML implementation guide
 │   ├── README.md                                               # Complete design document and diagrams
+│   ├── conclusion.md                                           # Conclusions and next steps
 │   ├── reference-synthesis.md                                  # Summary of the reference material
 │   └── security-hub-framework-design-for-5g-core-networks.pdf  # PDF edition
 ├── examples/
