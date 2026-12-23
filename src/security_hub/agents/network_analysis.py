@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Cross-NF advisory analysis agent.
+"""
+
 from collections.abc import Iterable
 
 from security_hub.models import AnomalyAssessment, NetworkSignal

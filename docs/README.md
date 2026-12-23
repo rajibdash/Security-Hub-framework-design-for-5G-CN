@@ -1,10 +1,10 @@
-# Security Hub framework design for 5G core networks (draft) 
+<h1 align="center">Security Hub framework design for 5G core networks (draft)</h1>
 
-This document proposes a Network Security Hub for assessing and clearing devices before they access a 5G-SA core network (Strong Security check and clearance) and also applicable 4G/LTE->5G mobility cases as well. 
-Additionally, a **Device cryptographic identification** is necessary one input to access decisions. This Cryptograhic Identification is new way of mapping for device access and decision.  
-That means it does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as in legacy. All on-device agents will be gated by Security Hub to protect PS domain.
+This document proposes a Network Security Hub that assesses and clears devices before they access a 5G SA core network. It also covers applicable 4G/LTE-to-5G mobility cases.
 
-**NOTE**: A cybersecurity perspective (such as looking at **bit-flipping attacks** on 5G/6G protocols or AI models or OTA waveform which can corrupt the data). As per my understanding, bad actors could use a ‘bit flip’ attack to deceive or cheat an AI systems (multi-Agentic system), causing chaos. How to prevent or degrade that kind of attack from cybercriminals...? 
+**Cryptographic device identification** is one necessary input to each access decision: it links a verified device identity to the decision made about that device. It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring. The Security Hub also gates all on-device agents to protect the packet-switched (PS) domain.
+
+**NOTE:** This work also considers **bit-flipping attacks**, in which an attacker alters individual bits in 5G/6G protocol data, AI models, or over-the-air (OTA) waveforms to corrupt data. Bad actors could use such an attack to deceive an AI system, including a multi-agent system, and cause it to act on false information. The open question is how to prevent such attacks or limit their effect. The [bit-flip simulation design](design/ota-bit-flip-simulation-design.md) examines it for encrypted user-plane traffic.
 
 ## Security technology recommendations
 
@@ -74,15 +74,15 @@ The architecture should be implemented with layered security technologies rather
 
 ## Current Best Thinking
 
-To design end-to-end security architectures for public safety, mission-critical communications and telecom infrastructures (covering 4G/LTE, 5G, RAN, EPC/5GC, IMS, OSS/BSS, 
-and NTN/Non-Terrestrial Networks). The same security infrastructure will be scalable and extended for __6G security__ as it is targetting AI based network operation in all cluster 
-deployments in near future. AI based access or operation is increasing more attacking surfaces across all domains of existing network services and applications, so strong security 
-policies needed based on changes network states and AI Agents behaviour even if using hybrid models with vendor specific/operator informations as authorization. 
-Apart from that AI Security and safety is also maintained via SLM/LLMs. Also, Cyberphysical security is important as well, as agents and their operations are integrated in physical layer
-in AI-Native RAN perspective. A proper guidance with solid step forward for stronger security is needed to deploy for public safety as on-device AI Agents can be rogue at any point of time 
-in network operations/communications.
+The goal is an end-to-end security architecture for public safety, mission-critical communications, and telecom infrastructure. The scope covers 4G/LTE, 5G, RAN, EPC/5GC, IMS, OSS/BSS, and Non-Terrestrial Networks (NTN).
 
-Security strengthen: AI Clusters Vs non-AI Clusters. non-AI Clusters will use legacy encryption methods/models so compute will be baseline.
+- **Path to 6G:** the same security infrastructure should scale and extend to __6G security__, because 6G targets AI-based network operation across cluster deployments.
+- **Larger attack surface:** AI-based access and operation add attack surfaces across existing network services and applications. Security policies must therefore adapt to changes in network state and AI-agent behaviour. This also applies to hybrid models that use vendor- or operator-specific information for authorization.
+- **AI security and safety:** the small and large language models (SLMs/LLMs) used in the network must themselves be kept secure and safe.
+- **Cyberphysical security:** in an AI-native RAN, agents and their operations are integrated with the physical layer, so digital compromise can have physical effects.
+- **Rogue agents:** an on-device AI agent can become rogue at any point during network operation. Public-safety deployments need clear guidance and stronger controls for this case.
+
+**AI and non-AI clusters:** non-AI clusters keep using legacy encryption methods, so their compute needs stay at the baseline. AI clusters need the additional controls described above.
 
 ## Layered architecture and controls
 
@@ -116,14 +116,14 @@ The 5G architecture is split into two complementary views to keep the access/ses
 
 ```mermaid
 flowchart LR
-    UE5["UE\nDevice"]
-    gNB["gNB\n5G base station"]
-    AMF["AMF\nAccess and mobility"]
-    SMF["SMF\nSessions"]
-    PCF["PCF\nPolicy"]
-    UPF["UPF\nPacket forwarding"]
-    DN5["DN\nInternet / enterprise / IMS"]
-    Hub5["Proposed Security Hub\nPosture / risk / audit"]
+    UE5["UE<br/>Device"]
+    gNB["gNB<br/>5G base station"]
+    AMF["AMF<br/>Access and mobility"]
+    SMF["SMF<br/>Sessions"]
+    PCF["PCF<br/>Policy"]
+    UPF["UPF<br/>Packet forwarding"]
+    DN5["DN<br/>Internet / enterprise / IMS"]
+    Hub5["Proposed Security Hub<br/>Posture / risk / audit"]
 
     UE5 <-->|"Uu: radio"| gNB
     UE5 -.->|"N1: NAS via gNB"| AMF
@@ -159,14 +159,14 @@ flowchart LR
     AMF["AMF"]
     SMF["SMF"]
     PCF["PCF"]
-    AUSF["AUSF\nAuthentication"]
-    UDM["UDM\nSubscriber data"]
-    UDR["UDR\nData repository"]
-    NRF["NRF\nNF discovery"]
-    NSSF["NSSF\nSlice selection"]
-    CHF["CHF\nCharging"]
-    AF5["AF\nApplication"]
-    NEF["NEF\nControlled exposure"]
+    AUSF["AUSF<br/>Authentication"]
+    UDM["UDM<br/>Subscriber data"]
+    UDR["UDR<br/>Data repository"]
+    NRF["NRF<br/>NF discovery"]
+    NSSF["NSSF<br/>Slice selection"]
+    CHF["CHF<br/>Charging"]
+    AF5["AF<br/>Application"]
+    NEF["NEF<br/>Controlled exposure"]
 
     AMF <-->|"N12: authentication"| AUSF
     AUSF <-->|"N13: auth support"| UDM
@@ -200,7 +200,7 @@ The SA diagrams above are **intentionally simplified** for readability. They sho
 
 The following 5GC network elements are not shown in the first two diagrams because they were omitted for visual clarity or because they are supporting functions that can be added in expanded views:
 
-- **SMSF** — Session Management Function support for SMS-based services
+- **SMSF** — Short Message Service Function, support for SMS-based services
 - **5G-EIR-BE** — 5G Equipment Identity Register back-end
 - **5G-EIR-FE** — 5G Equipment Identity Register front-end
 
@@ -210,20 +210,20 @@ These functions are valid parts of the 5G core ecosystem and may be relevant in 
 
 ```mermaid
 flowchart LR
-    AMF["AMF\nAccess and mobility"]
-    SMF["SMF\nSessions"]
-    SMSF["SMSF\nSMS session support"]
-    AUSF["AUSF\nAuthentication"]
-    UDM["UDM\nSubscriber data"]
-    UDR["UDR\nData repository"]
-    NRF["NRF\nNF discovery"]
-    NEF["NEF\nControlled exposure"]
-    NSSF["NSSF\nSlice selection"]
-    PCF["PCF\nPolicy"]
-    CHF["CHF\nCharging"]
-    EIRBE["5G-EIR-BE\nBackend"]
-    EIRFE["5G-EIR-FE\nFrontend"]
-    AF5["AF\nApplication"]
+    AMF["AMF<br/>Access and mobility"]
+    SMF["SMF<br/>Sessions"]
+    SMSF["SMSF<br/>SMS session support"]
+    AUSF["AUSF<br/>Authentication"]
+    UDM["UDM<br/>Subscriber data"]
+    UDR["UDR<br/>Data repository"]
+    NRF["NRF<br/>NF discovery"]
+    NEF["NEF<br/>Controlled exposure"]
+    NSSF["NSSF<br/>Slice selection"]
+    PCF["PCF<br/>Policy"]
+    CHF["CHF<br/>Charging"]
+    EIRBE["5G-EIR-BE<br/>Backend"]
+    EIRFE["5G-EIR-FE<br/>Frontend"]
+    AF5["AF<br/>Application"]
 
     AMF <-->|"N12"| AUSF
     AUSF <-->|"N13"| UDM
@@ -232,10 +232,10 @@ flowchart LR
     SMF <-->|"N10"| UDM
     AMF <-->|"N22"| NSSF
     AMF <-->|"Nnrf"| NRF
-    SMF <-->|"Nchf"| CHF
     PCF <-->|"N36"| UDR
     NEF <-->|"N37"| UDR
     AF5 <-->|"N5"| PCF
+    CHF <-->|"Nchf"| SMF
     SMSF <-->|"SMS policy / procedures"| AMF
     EIRFE <-->|"equipment identity query"| EIRBE
     EIRFE <-->|"policy / screening"| AMF
@@ -331,30 +331,27 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph Access4G["Device and E-UTRAN"]
-        UE4["UE\nDevice"]
-        eNB["eNodeB\nLTE base station"]
-        UE4 <-->|"LTE-Uu: radio"| eNB
+        UE4["UE<br/>Device"]
+        eNB["eNodeB<br/>LTE base station"]
     end
 
     subgraph Control4G["EPC control and policy"]
-        MME["MME\nMobility and attach"]
-        HSS["HSS\nSubscriber and auth data"]
-        PCRF["PCRF\nPolicy and charging"]
-        MME <-->|"S6a: authentication"| HSS
+        MME["MME<br/>Mobility and attach"]
+        HSS["HSS<br/>Subscriber and auth data"]
+        PCRF["PCRF<br/>Policy and charging"]
     end
 
     subgraph Gateways4G["EPC gateways"]
-        SGW["SGW\nServing gateway"]
-        PGW["PGW\nPDN gateway / PCEF"]
-        SGW <-->|"S5: control + data"| PGW
+        SGW["SGW<br/>Serving gateway"]
+        PGW["PGW<br/>PDN gateway / PCEF"]
     end
 
     subgraph Services4G["External networks and services"]
-        DN4["PDN\nInternet / enterprise"]
-        IMS["IMS\nIncludes P-CSCF"]
+        DN4["PDN<br/>Internet / enterprise"]
+        IMS["IMS<br/>Includes P-CSCF"]
     end
 
-    Hub4["Proposed Security Hub\nPosture / risk / audit"]
+    Hub4["Proposed Security Hub<br/>Posture / risk / audit"]
 
     UE4 <-->|"LTE-Uu: radio"| eNB
     UE4 -.->|"NAS: via eNodeB"| MME
@@ -445,15 +442,15 @@ The baseline is EPS attach and EPS-AKA using the MME and HSS. Adding an NR secon
 ```mermaid
 flowchart LR
     UEENDC["UE"]
-    MNENDC["LTE eNB\nMaster node (MN/MeNB)"]
-    SNENDC["NR en-gNB\nSecondary node (SN/SgNB)"]
+    MNENDC["LTE eNB<br/>Master node (MN/MeNB)"]
+    SNENDC["NR en-gNB<br/>Secondary node (SN/SgNB)"]
     MMEENDC["MME"]
     HSSENDC["HSS"]
     SGWENDC["SGW"]
     PGWENDC["PGW / PCEF"]
     PCRFENDC["PCRF"]
-    MCSVCENDC["MC services network\nMCPTT / MCVideo / MCData / dispatcher"]
-    HUBENDC["Proposed Security Hub\nTelemetry / risk"]
+    MCSVCENDC["MC services network<br/>MCPTT / MCVideo / MCData / dispatcher"]
+    HUBENDC["Proposed Security Hub<br/>Telemetry / risk"]
 
     UEENDC <-->|"LTE-Uu"| MNENDC
     UEENDC <-->|"NR-Uu (when configured)"| SNENDC
@@ -526,59 +523,48 @@ ZTNA helps protect against malicious actors abusing third-party applications by 
 
 ## ZTA layout for 5G Core Network
 
-```plantuml
+```mermaid
+flowchart TB
+    User(["Operator / contractor"])
+    Client["ZTNA client<br/>(managed device)"]
+    Identity["Identity and device trust<br/>PKI • MFA • posture / attestation"]
+    PDP["Policy Decision Point<br/>(PDP)"]
+    PEP["Policy Enforcement Point<br/>(PEP)<br/>ZTNA gateway / admin proxy"]
+    Hub["Security Hub<br/>Risk • posture • audit input"]
 
-@startuml
-left to right direction
-skinparam componentStyle rectangle
+    subgraph Management["Management plane"]
+        PAM["PAM / bastion"]
+        Ops["Operations consoles<br/>and admin APIs"]
+    end
 
-actor "Operator / contractor" as User
-component "ZTNA client\n(managed device)" as Client
-component "Identity and device trust\nPKI • MFA • posture / attestation" as Identity
-component "Policy Decision Point\n(PDP)" as PDP
-component "Policy Enforcement Point\n(PEP)\nZTNA gateway / admin proxy" as PEP
-component "Security Hub\nRisk • posture • audit input" as Hub
+    subgraph Core["5G Core trust boundary<br/>Cloud / virtualization"]
+        ControlNFs["AMF • SMF • PCF"]
+        IdentityNFs["AUSF • UDM / UDR • NRF"]
+        NEF["NEF"]
+        UPF["UPF<br/>User-data path remains separate:<br/>ZTA / ZTNA is not inline here."]
+    end
 
-package "Management plane" {
-  component "PAM / bastion" as PAM
-  component "Operations consoles\nand admin APIs" as Ops
-}
+    subgraph RANBoundary["RAN trust boundary"]
+        UE(["UE"])
+        RAN["gNB"]
+    end
 
-package "5G Core trust boundary\nCloud / virtualization" {
-  component "AMF • SMF • PCF" as ControlNFs
-  component "AUSF • UDM / UDR • NRF" as IdentityNFs
-  component "NEF" as NEF
-  component "UPF" as UPF
-}
+    DN(("Data network"))
 
-package "RAN trust boundary" {
-  component "gNB" as RAN
-  actor "UE" as UE
-}
-
-cloud "Data network" as DN
-
-User --> Client : Admin / support request
-Client --> Identity : Verify identity and device
-Identity --> PDP : Signed claims / posture
-Hub --> PDP : Risk and audit context
-PDP --> PEP : Scoped allow / deny decision
-Client --> PEP : Protected management session
-PEP --> PAM : Enforce approved access
-PAM --> Ops : Privileged operations
-Ops ..> ControlNFs : Management interfaces
-Ops ..> IdentityNFs
-Ops ..> NEF
-
-UE --> RAN : Radio access
-RAN --> UPF : User-plane traffic
-UPF --> DN : User data
-note bottom of UPF
-  User-data path remains separate:
-  ZTA / ZTNA is not inline here.
-end note
-@enduml
-
+    User -->|"Admin / support request"| Client
+    Client -->|"Verify identity and device"| Identity
+    Identity -->|"Signed claims / posture"| PDP
+    Hub -->|"Risk and audit context"| PDP
+    PDP -->|"Scoped allow / deny decision"| PEP
+    Client -->|"Protected management session"| PEP
+    PEP -->|"Enforce approved access"| PAM
+    PAM -->|"Privileged operations"| Ops
+    Ops -.->|"Management interfaces"| ControlNFs
+    Ops -.-> IdentityNFs
+    Ops -.-> NEF
+    UE -->|"Radio access"| RAN
+    RAN -->|"User-plane traffic"| UPF
+    UPF -->|"User data"| DN
 ```
 
 ZTA, with ZTNA as an access implementation, governs administrative and support access to 5G Core resources using identity, device trust, risk, and least-privilege policy. It complements—but does not replace—3GPP subscriber authentication or user-plane protections, and must not be inserted inline on user-data paths.
@@ -646,7 +632,7 @@ This is a practical mapping, not a statement that the frameworks are interchange
 
 ## Validation and lifecycle management
 
-Before deployment, threat-model each service and trust boundary; verify __cryptographic identity__ and authorization paths; test segmentation/micro segmentation (i.e., how to combine traditional network segmentation with fine-grained workload separation) and failover; and confirm that monitoring, incident response, and recovery are exercised regularly.
+Before deployment, threat-model each service and trust boundary; verify __cryptographic identity__ and authorization paths; test segmentation and micro-segmentation (traditional network segmentation combined with fine-grained workload separation) and failover; and confirm that monitoring, incident response, and recovery are exercised regularly.
 
 ## 5G control- and user-plane vulnerability review
 
@@ -681,25 +667,25 @@ flowchart LR
     UDR["UDR"]
     CNF["CNF runtime"]
 
-    UE <-->|"Uu / radio"| RAN
-    UE -.->|"N1 / NAS"| AMF
-    RAN <-->|"N2 / NGAP"| AMF
-    AMF <-->|"N11"| SMF
-    RAN <-->|"N3 / GTP-U"| UPF
-    SMF <-->|"N4 / PFCP"| UPF
     UPF <-->|"N6"| DN
-    AMF <-->|"SBI / data"| UDR
-    SMF <-->|"SBI / data"| UDR
     CNF -.->|"isolation / supply chain"| AMF
+    RAN <-->|"N3 / GTP-U"| UPF
     CNF -.->|"isolation / supply chain"| UPF
+    SMF <-->|"SBI / data"| UDR
+    SMF <-->|"N4 / PFCP"| UPF
+    UE -.->|"N1 / NAS"| AMF
+    AMF <-->|"SBI / data"| UDR
+    UE <-->|"Uu / radio"| RAN
+    AMF <-->|"N11"| SMF
+    RAN <-->|"N2 / NGAP"| AMF
 
-    RadioThreat["Radio / jamming"] -.-> RAN
-    SignalThreat["Signaling / floods"] -.-> AMF
-    APIThreat["API / exposure"] -.-> UDR
-    PFCPThreat["PFCP abuse"] -.-> SMF
+    SliceThreat -.-> UPF
     UserThreat["User-plane attack"] -.-> UPF
     SliceThreat["Slice / contention"] -.-> RAN
-    SliceThreat -.-> UPF
+    APIThreat["API / exposure"] -.-> UDR
+    SignalThreat["Signaling / floods"] -.-> AMF
+    PFCPThreat["PFCP abuse"] -.-> SMF
+    RadioThreat["Radio / jamming"] -.-> RAN
     RuntimeThreat["Runtime / supply chain"] -.-> CNF
 ```
 
@@ -751,14 +737,18 @@ The paper’s mitigation taxonomy spans identity/data protection, secure archite
 
 The survey concludes that control-plane signaling and virtualized infrastructure dominate its immediate concern, while user-plane monitoring and practical slice isolation remain under-addressed. It identifies a need for more work on AI/ML-assisted detection, dynamic adaptation, and broader validation under realistic network conditions.
 
-## Refrences
-Considering all security specifications and standardization aligned with international standards (e.g., 3GPP, GSMA, ETSI, NIST, ISO 27001, etc.), 
-best practices (e.g., defense in depth, zero trust architecture, adaptive security mechanism, Cryptographic security signature, Trusted boudaries,
-hardening in multiple network elements (e.g., Minimum Baseline Security Standard (MBSS) for hardening the configuration of telecom network elements) 
-and organizational security policies.
+## References
+
+This design considers:
+
+- **International standards:** 3GPP, GSMA, ETSI, NIST, and ISO/IEC 27001.
+- **Best practices:** defense in depth, zero trust architecture, adaptive security mechanisms, cryptographic signatures, trusted boundaries, and hardening of network elements, for example with a Minimum Baseline Security Standard (MBSS) for telecom configuration.
+- **Organizational security policies** of the operator.
+
+Further reading:
 
 - https://www.itbrew.com/topic/cybersecurity
 
 ## Disclaimer
-*All opinions are my own and AI generated as well*
+*All opinions are my own. Some content was generated with AI assistance.*
   

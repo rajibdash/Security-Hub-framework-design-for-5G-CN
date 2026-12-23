@@ -2,7 +2,7 @@
 
 """
 Author: Rajib Dash
-Description: new model class
+Description: Shared data models for events, intents, plans, and decisions.
 """
 
 from __future__ import annotations

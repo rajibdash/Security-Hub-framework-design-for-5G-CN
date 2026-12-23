@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Task-property-based inference placement policy.
+"""
+
 from security_hub.models import (
     ComputeClass,
     DeadlineClass,

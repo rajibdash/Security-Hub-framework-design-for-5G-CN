@@ -1,4 +1,7 @@
-"""Synthetic packet-model implementation of the OTA bit-flip design."""
+"""
+Author: Rajib Dash
+Description: Synthetic packet-model implementation of the OTA bit-flip design.
+"""
 
 from .adapters import PacketModelAdapter, PrivateContext
 from .config import ScenarioConfig, load_scenario_json

@@ -1,3 +1,8 @@
+"""
+Author: Rajib Dash
+Description: Command-line entry point for the OTA packet-model simulation.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -66,7 +71,26 @@ def main() -> None:
         LocalJsonlSink(Path(args.output_dir) / "hub-events.jsonl"),
     )
     detector = OtaSimulationDetector.load(args.model)
-    assessment = OtaSimulationAnalysisAgent(detector).analyze(report.to_mapping())
+    agent = OtaSimulationAnalysisAgent(detector)
+    if report.metrics["actually_injected_packets"]:
+        assessment = agent.analyze(report.to_mapping())
+        advisory: dict[str, object] = {
+            "anomaly": assessment.anomaly,
+            "score": assessment.score,
+            "threshold": assessment.threshold,
+            "recommendation": assessment.recommendation,
+            "executable": assessment.executable,
+        }
+    else:
+        advisory = {
+            "anomaly": None,
+            "score": None,
+            "threshold": detector.threshold,
+            "recommendation": (
+                "Not assessed: the model applies only to runs with injected packets."
+            ),
+            "executable": False,
+        }
     print(
         json.dumps(
             {
@@ -75,13 +99,7 @@ def main() -> None:
                 "tier": report.tier,
                 "metrics": report.metrics,
                 "export": export,
-                "advisory_assessment": {
-                    "anomaly": assessment.anomaly,
-                    "score": assessment.score,
-                    "threshold": assessment.threshold,
-                    "recommendation": assessment.recommendation,
-                    "executable": assessment.executable,
-                },
+                "advisory_assessment": advisory,
             },
             sort_keys=True,
         )

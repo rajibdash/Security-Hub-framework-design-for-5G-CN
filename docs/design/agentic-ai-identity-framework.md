@@ -1,4 +1,4 @@
-# Agentic AI Identity and Access Management: Design and Implementation Guide
+<h1 align="center">Agentic AI Identity and Access Management: Design and Implementation Guide</h1>
 
 > **Status:** Design synthesis for the proposed 5G Security Hub. This document interprets the attached research paper for implementation planning; it is not a standards specification, a compliance claim, or evidence that the paper's proposed components are production-ready.
 
@@ -66,7 +66,7 @@ flowchart LR
     end
 
     subgraph Enforce["Resource-owning enforcement points"]
-        Gateway["Agent protocol / API gateway\nAEM adapter"]
+        Gateway["Agent protocol / API gateway<br/>AEM adapter"]
         Resource["Tool, API, or service"]
         Gateway --> Resource
     end
@@ -341,8 +341,8 @@ The paper proposes an architecture using DIDs, VCs, ZKPs, capability-based disco
 
 The paper is an arXiv preprint (version 1, dated May 25, 2025). Its example ANS schema, credential structures, protocol payloads, MAESTRO threat mapping, and cross-protocol session mechanism are conceptual proposals. They are not 3GPP, W3C, IETF, MCP, or A2A normative requirements merely because those technologies are discussed. Confirm standards status, deployed protocol versions, cryptographic requirements, and legal obligations with their current authoritative sources.
 
-For repository-level 5G context, read this guide alongside the [main 5G Security Hub design](README.md), [implementation notes](design-notes.md), and [reference synthesis](reference-synthesis.md). The Hub remains supplementary to subscriber authentication, NF security, and service authorization.
+For repository-level 5G context, read this guide alongside the [main 5G Security Hub design](../README.md), [implementation notes](design-notes.md), and [reference synthesis](../reference-synthesis.md). The Hub remains supplementary to subscriber authentication, NF security, and service authorization.
 
 ## Source
 
-Ken Huang et al., [“A Novel Zero-Trust Identity Framework for Agentic AI: Decentralized Authentication and Fine-Grained Access Control”](../references/Novel%20Zero-Trust%20Identity%20Framework%20for%20Agentic%20AI.pdf), arXiv:2505.19301v1, May 25, 2025. [arXiv record](https://arxiv.org/abs/2505.19301).
+Ken Huang et al., [“A Novel Zero-Trust Identity Framework for Agentic AI: Decentralized Authentication and Fine-Grained Access Control”](../../references/research/Novel%20Zero-Trust%20Identity%20Framework%20for%20Agentic%20AI.pdf), arXiv:2505.19301v1, May 25, 2025. [arXiv record](https://arxiv.org/abs/2505.19301).

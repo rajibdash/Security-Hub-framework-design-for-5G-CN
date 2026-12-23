@@ -1,3 +1,8 @@
+"""
+Author: Rajib Dash
+Description: Scenario configuration schema and validation.
+"""
+
 from __future__ import annotations
 
 import json

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Translate approved capabilities to read-only telemetry requests.
+"""
+
 from collections.abc import Mapping
 
 from security_hub.agents.governance import GovernanceAgent

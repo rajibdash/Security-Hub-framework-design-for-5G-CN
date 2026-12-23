@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Deterministic, deny-by-default authorization agent.
+"""
+
 from security_hub.models import AuthorizationDecision, DecisionOutcome, Principal
 
 

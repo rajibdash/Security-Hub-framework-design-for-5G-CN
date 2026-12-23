@@ -1,17 +1,17 @@
-# Software design: Bit-flip simulation for 5G OTA waveforms
+<h1 align="center">Software design: Bit-flip simulation for 5G OTA waveforms</h1>
 
-**Status:** Implementation proposal, not an implemented simulator or a live RF
-attack demonstration here. All experiments use synthetic data in an isolated software
-lab. No RF/radio transmission, production credentials, or actuator control covered.
+**Status:** Implementation proposal, not a live RF attack demonstration. Only the
+`packet_model` tier is implemented; see [Section 13](#13-phase-one-implementation-and-validation-notes). All experiments use synthetic data in an isolated software
+lab. RF/radio transmission, production credentials, and actuator control are out of scope.
 
 **Audience:** Software designers implementing the experiment runner, packet
-mutation logic, NR/OAI adapter, and Security Hub telemetry integration. No external
-stakeholders suggestions as input.
+mutation logic, NR/OAI adapter, and Security Hub telemetry integration. The design does
+not include input from external stakeholders.
 
 **Design objective:** Determine when modifications of encrypted user-plane
 traffic become application-accepted data corruption, and separately measure
 how __waveform impairments__ cause correction, packet loss, or corruption. Compare
-ciphering alone, user-plane integrity, and the paper's experimental shuffling information.
+ciphering alone, user-plane integrity, and the paper's experimental shuffling defense.
 
 **Reading path:** Sections 1-3 explain the paper and attack mechanics.
 4-8 define software contracts and executable algorithm examples. 9-12 define
@@ -20,7 +20,7 @@ execution, reporting, and implementation gates.
 ## 1. Source evidence and what this design adds
 
 Source: *Bit-Flipping Attack Exploration and Countermeasure in 5G Network*, arXiv:2511.04882v1, 6 November 2025.
-The [repository PDF](../references/Bit-Flipping_Attack_Exploration_and_Countermeasure.pdf) is reviewed at commit 
+The [repository PDF](../../references/research/Bit-Flipping_Attack_Exploration_and_Countermeasure.pdf) is reviewed at commit 
 `81fe413f1e5e4c3fae4dcfd160c6628cc3598f8b`, blob `bafcf89924fe1ed61e9b584d1c26662a1610e8e2`.
 
 The paper assumes an adversary can intercept a physical-layer signal, reconstruct
@@ -217,7 +217,7 @@ secret permutation to "correct" the attack.
 ## 4. Software decomposition and interfaces
 
 ```mermaid
-flowchart LR
+flowchart TB
     C["Scenario config"] --> R["Experiment runner"]
     R --> G["Synthetic traffic + layout"]
     G --> P["PDCP protection"]
@@ -950,8 +950,8 @@ the applicable gate and requires investigation.
 Keep algorithm tests separate from expensive NR integration tests. A possible
 future implementation layout is `simulation/ota/{config,packets,attacks,runner,
 outcomes,reporting}.py`, `simulation/ota/adapters/`, and corresponding unit and
-integration tests. These files do not currently exist; this document is the
-contract for creating them, not a claim that the framework is ready to run.
+integration tests. The packet-model files now exist (Section 13); the NR and OAI
+adapters do not, and this document is the contract for creating them.
 
 Before committing to an OAI implementation, resolve and record: the selected
 commit and supported RF-simulation channel hooks; native protection coverage
@@ -962,7 +962,7 @@ silently to a packet model.
 
 ## References and implementation targets
 
-- Reviewed paper: [Bit-Flipping Attack Exploration and Countermeasure in 5G Network](../references/Bit-Flipping_Attack_Exploration_and_Countermeasure.pdf),
+- Reviewed paper: [Bit-Flipping Attack Exploration and Countermeasure in 5G Network](../../references/research/Bit-Flipping_Attack_Exploration_and_Countermeasure.pdf),
   Sections II-VI and Algorithm 1, at the source revision in Section 1.
 - Existing project context: [Security Hub implementation design notes](design-notes.md),
   particularly placement, runtime components, and data handling.
@@ -997,7 +997,7 @@ The committed model artifact is
 `models/ota-simulation-anomaly-v1.json`. It is a dependency-free robust-z
 baseline trained on 320 deterministic synthetic nominal runs and validated on
 240 held-out rows (120 nominal and 120 review cases). The recorded held-out
-result is recall `1.0` and false-positive rate `0.0167`, within the configured
+result is recall `1.0` and false-positive rate `0.0`, within the configured
 gates of at least `0.95` recall and at most `0.05` false-positive rate. The
 artifact records its dataset version, seed, SHA-256 digest, and validation
 result; `OtaSimulationAnalysisAgent` refuses to use an unvalidated artifact and

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Dependency-free robust baseline anomaly detector.
+"""
+
 from __future__ import annotations
 
 import json

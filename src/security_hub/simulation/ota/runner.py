@@ -1,10 +1,14 @@
+"""
+Author: Rajib Dash
+Description: OTA experiment execution lifecycle.
+"""
+
 from __future__ import annotations
 
 import hashlib
 import json
 import time
 import uuid
-from dataclasses import dataclass
 
 from .adapters import (
     PacketModelAdapter,
@@ -15,7 +19,7 @@ from .adapters import (
 from .attacks import AttackPlanner
 from .config import ScenarioConfig
 from .outcomes import ExperimentReport, OutcomeLedger
-from .packets import PacketFixture, build_packet, decode_float3, flip_bits, hamming_distance
+from .packets import build_packet, decode_float3, flip_bits, hamming_distance
 from .traffic import TrafficGenerator
 
 
@@ -54,7 +58,7 @@ class ExperimentRunner:
         try:
             self._adapter.validate_capabilities(scenario)
             self._adapter.reset_session(private_context)
-            baseline = self._verify_baseline(private_context)
+            baseline = self._verify_baseline(scenario)
             traffic = TrafficGenerator(scenario.traffic)
             next_send = time.monotonic()
             for fixture in traffic.generate(start_id=1):
@@ -142,7 +146,7 @@ class ExperimentRunner:
         finally:
             self._adapter.close()
 
-    def _verify_baseline(self, private_context: PrivateContext) -> dict[str, object]:
+    def _verify_baseline(self, scenario: ScenarioConfig) -> dict[str, object]:
         scenario_sdu = build_packet()
         pdu = self._adapter.protect(scenario_sdu, packet_id=0)
         received = self._adapter.transmit_and_receive(
@@ -156,7 +160,7 @@ class ExperimentRunner:
             raise RuntimeError("noiseless no-attack baseline did not round-trip exactly")
         return {
             "profile": "ipv4_udp_float3_be_v1",
-            "protection": private_context.context_ref,
+            "protection": scenario.protection.mode,
             "state": "passed",
             "packet_id": 0,
             "evidence_ref": received.evidence_ref,

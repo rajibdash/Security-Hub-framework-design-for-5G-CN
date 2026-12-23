@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "security-hub-ai"
 version = "0.1.0"
 description = "Defensive, human-reviewed AI agents and anomaly detection for the 5G Security Hub design"
+readme = "README.md"
+authors = [{ name = "Rajib Dash" }]
 requires-python = ">=3.10"
 dependencies = []
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: NF-local anomaly inference agent.
+"""
 
 from security_hub.ml.detector import RobustBaselineDetector
 from security_hub.models import AnomalyAssessment, NetworkEvent

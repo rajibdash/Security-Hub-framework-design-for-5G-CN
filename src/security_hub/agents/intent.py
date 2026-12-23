@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Intent coordination agent producing non-executable plans.
+"""
+
 from security_hub.agents.governance import GovernanceAgent
 from security_hub.agents.placement import PlacementPolicy
 from security_hub.models import (

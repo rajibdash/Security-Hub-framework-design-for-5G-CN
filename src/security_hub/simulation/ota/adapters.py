@@ -1,8 +1,12 @@
+"""
+Author: Rajib Dash
+Description: Socket-free packet-model protection and receive adapter.
+"""
+
 from __future__ import annotations
 
 import hashlib
 import hmac
-import struct
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -78,6 +82,7 @@ class PacketModelAdapter:
 
     PDCP_HEADER_BYTES = 3
     MAC_I_BYTES = 4
+    LATENCY_MS = 0.25  # Fixed synthetic delivery latency, not a measurement
 
     def __init__(self) -> None:
         self._scenario: ScenarioConfig | None = None
@@ -224,10 +229,15 @@ class PacketModelAdapter:
                 None, "application_schema_reject", f"packet-model:{pdu.packet_id}"
             )
         self._received_ids.add(pdu.packet_id)
+        if self.LATENCY_MS > deadline_s * 1000:
+            return ReceiveResult(
+                None, "delivery_timeout", f"packet-model:{pdu.packet_id}"
+            )
         return ReceiveResult(
             delivered_payload=plaintext,
             final_stage="application_accepted",
             evidence_ref=f"packet-model:{pdu.packet_id}",
+            latency_ms=self.LATENCY_MS,
         )
 
     def close(self) -> None:

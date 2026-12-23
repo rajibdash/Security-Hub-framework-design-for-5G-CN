@@ -1,3 +1,8 @@
+"""
+Author: Rajib Dash
+Description: Local report persistence and sanitized event export.
+"""
+
 from __future__ import annotations
 
 import hashlib

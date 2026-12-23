@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
-"""Human-reviewed agents implementing the 6G AI-infusion design patterns."""
+"""
+Author: Rajib Dash
+Description: Human-reviewed agents implementing the 6G AI-infusion design patterns.
+"""
 
 from .governance import GovernanceAgent
 from .intent import IntentCoordinatorAgent

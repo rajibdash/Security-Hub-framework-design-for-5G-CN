@@ -1,1 +1,4 @@
-"""Isolated Security Hub simulation components."""
+"""
+Author: Rajib Dash
+Description: Isolated Security Hub simulation components.
+"""

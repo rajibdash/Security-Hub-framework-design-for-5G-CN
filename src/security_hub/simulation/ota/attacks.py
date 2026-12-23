@@ -1,10 +1,15 @@
+"""
+Author: Rajib Dash
+Description: Synthetic bit-flip attack planning.
+"""
+
 from __future__ import annotations
 
 import random
 from dataclasses import dataclass
 
 from .config import AttackConfig
-from .packets import BASELINE_LAYOUT, PacketLayout, checksum_partner
+from .packets import BASELINE_LAYOUT, checksum_partner
 
 
 @dataclass(frozen=True)

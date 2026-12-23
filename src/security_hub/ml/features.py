@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Fixed telemetry feature names and validation.
+"""
+
 from collections.abc import Mapping
 from math import isfinite
 

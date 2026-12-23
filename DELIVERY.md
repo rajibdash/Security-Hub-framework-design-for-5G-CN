@@ -1,17 +1,17 @@
-# Customer delivery guide
+<h1 align="center">Customer delivery guide</h1>
 
 This is a research design and isolated software prototype, **not a production
 5G security product**, a 3GPP implementation, or evidence of compliance.
 Assessments are advisory and require human review. The packet simulation is
 not an RF, waveform, or live-network test. Do not use real subscriber data,
 credentials, private keys, or sensitive network telemetry with the examples.
-See `agents/README.md` for the integration and safety boundaries.
+See `docs/guides/ai-agents.md` for the integration and safety boundaries.
 
 ## Contents
 
 - `packages/`: Python wheel and source distribution.
 - `examples/` and `models/`: synthetic input and the validated simulation model.
-- `docs/`, `agents/README.md`, and `README.md`: design and usage documentation.
+- `docs/`, `docs/guides/ai-agents.md`, and `README.md`: design and usage documentation.
 - `LICENSE`: project license; `SHA256SUMS`: checksums of the other files.
 
 Third-party reference PDFs are not included. Links to `references/` in the

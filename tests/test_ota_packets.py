@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Tests for packet fixtures and bit operations.
+"""
+
 from unittest import TestCase
 
 from security_hub.simulation.ota.adapters import _keyed_permutation

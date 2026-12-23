@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
-"""Dependency-free robust-baseline anomaly detection and training utilities."""
+"""
+Author: Rajib Dash
+Description: Dependency-free robust-baseline anomaly detection and training utilities.
+"""
 
 from .detector import RobustBaselineDetector
 from .ota_detector import OtaSimulationDetector

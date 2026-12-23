@@ -1,8 +1,14 @@
-[![CI](https://github.com/rajibdash/Security-Hub-framework-design-for-5G-CN/actions/workflows/ci.yml/badge.svg)](https://github.com/rajibdash/Security-Hub-framework-design-for-5G-CN/actions/workflows/ci.yml)
+<h1 align="center">Security Hub Framework Design for 5G Core Networks</h1>
 
-# Security Hub Framework Design for 5G Core Networks
+<p align="center">
+  <a href="https://github.com/rajibdash/Security-Hub-framework-design-for-5G-CN/actions/workflows/ci.yml"><img src="https://github.com/rajibdash/Security-Hub-framework-design-for-5G-CN/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License: GPL v3"></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/docs-design%20document-informational" alt="Docs"></a>
+  <a href="DELIVERY.md"><img src="https://img.shields.io/badge/status-research%20prototype-orange" alt="Status: research prototype"></a>
+</p>
 
-**Author:** Rajib Dash
+<p align="center"><strong>Author:</strong> Rajib Dash</p>
 
 ## Table of Contents
 
@@ -16,77 +22,89 @@
 
 ### Purpose and Scope
 
-This repository proposes a __Network Security Hub (like MCCNH = Mission Critical Communication Network Hub)__ for assessing 
-and clearing devices before they access a 5G Core network. __Device/Agent cryptographic identification__ is one input to 
-access decisions. It does not replace baseline subscriber authentication, authorization, or ongoing security monitoring as 
-in legacy. We need to leverage the full breadth of its capabilities to design and validate the system architecture, coordinate 
-interfaces, lead large-scale testing programs, and implement rigorous security controls to protect critical information assets.
+This repository proposes a __Network Security Hub__ for assessing and clearing devices before they access a 5G Core network. The
+Hub is intended for environments such as a __Mission Critical Communication Network Hub (MCCNH)__.
+
+__Cryptographic identification of the device or its agent__ is one input to each access decision. It adds to, and does not replace,
+baseline subscriber authentication, authorization, and ongoing security monitoring.
+
+The work covers designing and validating the system architecture, coordinating interfaces between components, planning large-scale
+testing, and applying rigorous security controls to protect critical information assets.
 
 ### Operational Resilience
 
-Again, how the network supports safety of teams, and automate processes. One question kept popping up. Are we ready for the 
-next outage? Readiness starts with real-time visibility, resilient and secure connectivity, and the ability to keep people 
-and critical operations connected when it matters most.
+The network must keep teams safe and support automated processes, which raises one recurring question: are we ready for the next
+outage? Readiness starts with real-time visibility, resilient and secure connectivity, and the ability to keep people and critical
+operations connected when it matters most.
 
 ### AI and Cryptographic Risk
 
-The discussion comes here as cybersecurity experts increasingly examine how advanced AI models could accelerate vulnerability 
-discovery and affect existing encryption systems.
+Cybersecurity experts are increasingly examining how advanced AI models could speed up vulnerability discovery and weaken existing
+encryption systems.
 
-For businesses, the current situation reinforces the importance of monitoring __cryptographic risks__ with advanced AI models 
-and preparing for the transition to post-quantum security standards asap.
+For businesses, this makes two actions important: monitoring __cryptographic risks__ related to advanced AI models, and preparing
+as early as possible for the transition to post-quantum security standards.
 
 ### RSA-2048 Risk
 
-__For example:__ news surfacing about an AI breakthrough poses an immediate practical threat to modern cryptography of __RSA-2048__. 
-We know RSA-2048 is used in digital security systems, including some banking connections, website authentication, software updates 
-and encrypted communications. A practical and verified method for breaking RSA-2048 could have significant implications for 
-cybersecurity and digital infrastructure.
+__For example,__ recent news reports claim that an AI breakthrough poses an immediate practical threat to __RSA-2048__. Such claims
+need independent verification. RSA-2048 is used in many digital security systems, including some banking connections, website
+authentication, software updates, and encrypted communications, so a practical and verified method for breaking it would have
+significant implications for cybersecurity and digital infrastructure.
 
 ### Cryptographic Agility
 
-Needed __Cryptographic agility__ is the ability to adopt new cryptographic algorithms, and to stop using weaker or deprecated ones, 
-without disrupting operations. This includes changing to algorithms not considered at the time of deployment. Cryptographic agility 
-can be a property of an environment, layers, system, product or protocol. It is an essential part of ensuring that the cryptographic 
-architecture can be properly maintained and improved in line with the other aspects of the system. So, ‘cryptographic agility’ should 
-be an important part of the transition to post-quantum cryptography (PQC).
+__Cryptographic agility__ is the ability to adopt new cryptographic algorithms, and to stop using weaker or deprecated ones, without
+disrupting operations. This includes changing to algorithms that were not considered at the time of deployment.
+
+Agility can be a property of an environment, layer, system, product, or protocol. It allows the cryptographic architecture to be
+maintained and improved in line with the rest of the system, which makes it an important part of the transition to post-quantum
+cryptography (PQC).
 
 ### PQC Migration
 
-Then we need Cryptographic agility and migration to PQC as frontier SI models(frontier AI labs in the US) are contributing to mathematical 
-research that challenges the assumptions underlying cryptographic security and claiming such disruption of breakthrough. [SI - Super Inelligence]
+Cryptographic agility and migration to PQC are both needed because frontier Super Intelligence (SI) models, developed by frontier AI
+labs in the US, are contributing to mathematical research that challenges the assumptions underlying today's cryptographic security.
+Some of this work is claimed to be a disruptive breakthrough. An agile system can move to PQC without a redesign if such claims prove
+correct.
 
 ## Background
 
-For a Mission Critical Communications Hub which heavily serves public safety, government, and high-resilience infrastructure cybersecurity 
-specifications are governed by rigid or strict telecom and cloud native frameworks. In a modern architecture (specifically 3GPP 5G SA, 
-which forms the backbone of critical hubs), security is split between the distributed Radio Access Network (RAN) and the cloud native Core Network (5GC).
+A Mission Critical Communications Hub serves public safety, government, and high-resilience infrastructure, so its cybersecurity
+specifications follow strict telecom and cloud-native frameworks. In a modern architecture (specifically 3GPP 5G SA, which forms the
+backbone of critical hubs), security is split between the distributed Radio Access Network (RAN) and the cloud-native Core Network (5GC).
 
-The definitive technical specifications and security standards required for both domains are outlined below.
+The main technical specifications and security standards for both domains are outlined below.
 
 ### Core Standardization Frameworks
 
-Before deep diving into domain specific rules, every Cyber architect must design against these foundational specifications:
+Before going into domain-specific rules, a cybersecurity architect should design against these foundational specifications:
 
-- 3GPP TS 33.501: The absolute baseline bible for 5G Security Architecture and all procedures.
-- GSMA/3GPP NESAS (Network Equipment Security Assurance Scheme): Defines security lifetimes, secure coding practices, and independent lab level auditing for telecom hardware/software.
-- O-RAN ALLIANCE WG11: Governs cybersecurity specifications specifically for Open RAN components (CU, DU, RIC). AI/ML Security specification.
+- 3GPP TS 33.501: The baseline specification for 5G security architecture and procedures.
+- GSMA/3GPP NESAS (Network Equipment Security Assurance Scheme): Defines security across the equipment lifecycle, secure coding practices, and independent lab level auditing for telecom hardware/software.
+- O-RAN ALLIANCE WG11: Governs cybersecurity specifications specifically for Open RAN components (CU, DU, RIC), including AI/ML security.
 - ETSI ISG NFV SEC: Establishes security architecture specs for virtualized network functions (VNFs/CNFs).
-- NIST.SP.800-207: Zero Trust Architecture concepts and logical components.
+- NIST SP 800-207: Zero Trust Architecture concepts and logical components.
 
-> __NOTE__: Security needs in terms of different layer such as Air Interface Cryptography (like NEA/NIA Ciphering), User Plane Protection (like PDCP termination), Fronthaul Security(IPSec, MACSec, TLS/X.509 certificate auth), Identity Privacy(SUCI generation), Edge Isolation(Harware Security Module/TEE(Trusted Execution Environment creation)).
+> __NOTE__: Security needs differ by layer:
+>
+> - **Air interface cryptography:** NEA/NIA ciphering and integrity algorithms.
+> - **User plane protection:** protection up to the PDCP termination point.
+> - **Fronthaul security:** IPsec, MACsec, and TLS with X.509 certificate authentication.
+> - **Identity privacy:** SUCI generation, which conceals the subscriber identity.
+> - **Edge isolation:** a Hardware Security Module (HSM) or Trusted Execution Environment (TEE).
 
 ## Documentation
 
 - [Customer delivery guide](DELIVERY.md) — package contents, installation, demonstrations, and limitations.
 - [Full PDF: Security Hub framework design for 5G core networks](docs/security-hub-framework-design-for-5g-core-networks.pdf) — consolidated, print-formatted documentation authored by Rajib Dash.
-- [AI infusion in the 6G Core: detailed design](docs/6g-core-ai-infusion.md) — a detailed, diagrammed design based on the supplied 6G Core AI Infusion presentation.
-- [AI agents and ML baseline implementation](agents/README.md) — runnable, defensive reference code for intent, placement, governance, inference, analysis, and model training.
+- [AI infusion in the 6G Core: detailed design](docs/design/6g-core-ai-infusion.md) — a detailed, diagrammed design based on the supplied 6G Core AI Infusion presentation.
+- [AI agents and ML baseline implementation](docs/guides/ai-agents.md) — runnable, defensive reference code for intent, placement, governance, inference, analysis, and model training.
 - The [complete design document](docs/README.md) preserves the original README prose and embedded Mermaid diagrams, including the simplified Diagram 5.
 - [Security reference synthesis for the 5G Security Hub](docs/reference-synthesis.md)
-- [Agentic AI identity framework: design and implementation guide](docs/agentic-ai-identity-framework.md)
-- [Bit-flip simulation for 5G OTA waveforms: software design guide](docs/ota-bit-flip-simulation-design.md)
-- [6G access-stratum security: detailed notes and diagrams](docs/6g-access-stratum-security.md)
+- [Agentic AI identity framework: design and implementation guide](docs/design/agentic-ai-identity-framework.md)
+- [Bit-flip simulation for 5G OTA waveforms: software design guide](docs/design/ota-bit-flip-simulation-design.md)
+- [6G access-stratum security: detailed notes and diagrams](docs/design/6g-access-stratum-security.md)
 - [Core network architectures and flows](docs/README.md#core-network-architectures-and-flows)
 - [Diagram 5: 5G reference architecture with representative attack boundaries](docs/README.md#diagram-5-5g-reference-architecture-with-representative-attack-boundaries)
 - [5G control- and user-plane vulnerability review](docs/README.md#5g-control--and-user-plane-vulnerability-review)
@@ -95,67 +113,46 @@ Before deep diving into domain specific rules, every Cyber architect must design
 
 ```text
 .
-├── .gitignore
+├── .github/workflows/ci.yml               # Tests, legacy demo, and delivery build
+├── DELIVERY.md                            # Customer delivery guide
 ├── LICENSE
 ├── README.md
-├── agents/
-│   └── README.md                          # AI agent and ML implementation guide
+├── pyproject.toml                         # Python package and CLI metadata
+├── requirements.txt                       # Dependencies of the optional legacy modules
 ├── docs/
 │   ├── README.md                          # Complete design document and diagrams
-│   ├── 6g-access-stratum-security.md      # 6G AS-security notes and diagrams
-│   ├── 6g-core-ai-infusion.md             # AI integration architecture for the 6G Core
-│   ├── agentic-ai-identity-framework.md   # Agent IAM design and implementation guide
-│   ├── design-notes.md
-│   ├── ota-bit-flip-simulation-design.md  # Simulation contracts and worked examples
-│   ├── reference-synthesis.md
-│   └── security-hub-framework-design-for-5g-core-networks.pdf  # Consolidated PDF edition
+│   ├── reference-synthesis.md             # Summary of the reference material
+│   ├── security-hub-framework-design-for-5g-core-networks.pdf  # Consolidated PDF edition
+│   ├── design/
+│   │   ├── 6g-access-stratum-security.md      # 6G AS-security notes and diagrams
+│   │   ├── 6g-core-ai-infusion.md             # AI integration architecture for the 6G Core
+│   │   ├── agentic-ai-identity-framework.md   # Agent IAM design and implementation guide
+│   │   ├── design-notes.md                    # Hub implementation notes
+│   │   └── ota-bit-flip-simulation-design.md  # Simulation contracts and worked examples
+│   └── guides/
+│       └── ai-agents.md                   # AI agent and ML implementation guide
 ├── examples/
 │   ├── normal_telemetry.jsonl
-│   └── ota_packet_scenario.json
+│   ├── ota_packet_scenario.json
+│   └── run_simulation.py                  # Device clearance demo (legacy extra)
 ├── models/
 │   └── ota-simulation-anomaly-v1.json
-├── pyproject.toml                         # Python package and CLI metadata
-├── references/                            # Source PDFs and reference material
+├── references/                            # Source PDFs
+│   ├── industry/                          # Vendor and industry publications
+│   ├── research/                          # Academic papers and surveys
+│   └── standards-and-guidance/            # Standards, government and regulator guidance
+├── scripts/
+│   ├── build_delivery.py                  # Builds the customer delivery ZIP
+│   └── build_pdf.py                       # Builds the consolidated PDF edition
 ├── src/
 │   └── security_hub/
-│       ├── __init__.py
-│       ├── models.py
-│       ├── agents/
-│       │   ├── __init__.py
-│       │   ├── governance.py
-│       │   ├── intent.py
-│       │   ├── local_inference.py
-│       │   ├── network_analysis.py
-│       │   ├── ota_simulation.py
-│       │   ├── placement.py
-│       │   └── translator.py
-│       ├── ml/
-│       │   ├── __init__.py
-│       │   ├── detector.py
-│       │   ├── features.py
-│       │   ├── ota_detector.py
-│       │   ├── ota_train.py
-│       │   └── train.py
+│       ├── models.py                      # Shared data models
+│       ├── agents/                        # Governance, intent, placement, inference, analysis
+│       ├── gateway/                       # 5G Core ingress gateway simulation
+│       ├── ml/                            # Baseline detectors, features, and training
 │       └── simulation/
-│           ├── __init__.py
-│           └── ota/
-│               ├── __init__.py
-│               ├── adapters.py
-│               ├── attacks.py
-│               ├── cli.py
-│               ├── config.py
-│               ├── outcomes.py
-│               ├── packets.py
-│               ├── reporting.py
-│               ├── runner.py
-│               └── traffic.py
-└── tests/
-    ├── __init__.py
-    ├── test_agents.py
-    ├── test_ml.py
-    ├── test_ota_ml.py
-    ├── test_ota_packets.py
-    └── test_ota_simulation.py
+│           └── ota/                       # Isolated OTA packet-model simulation
+└── tests/                                 # Unit and safety-boundary tests
 ```
 
 Diagrams remain alongside their explanations in the design document. No separate `diagrams/` or `assets/` folder is needed for the current files.
@@ -164,10 +161,10 @@ Diagrams remain alongside their explanations in the design document. No separate
 
 ### Repository references
 
-- [Cybersecurity specification decision (2026-01)](references/20260217-SP-Cybersecurity-Spec-1.1-Decision-2026-01.pdf)
-- [Next-Generation Security in the 6G Era: The Role of AI in Safeguarding Future Networks](references/Next-Generation_Security_in_the_6G_Era_The_Role_of_AI_in_Safeguarding_Future_Networks.pdf)
-- [Security Vulnerabilities in 5G Control and User Planes](references/Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf)
-- [Novel Zero-Trust Identity Framework for Agentic AI](references/Novel%20Zero-Trust%20Identity%20Framework%20for%20Agentic%20AI.pdf)
+- [Cybersecurity specification decision (2026-01)](references/standards-and-guidance/20260217-SP-Cybersecurity-Spec-1.1-Decision-2026-01.pdf)
+- [Next-Generation Security in the 6G Era: The Role of AI in Safeguarding Future Networks](references/research/Next-Generation_Security_in_the_6G_Era_The_Role_of_AI_in_Safeguarding_Future_Networks.pdf)
+- [Security Vulnerabilities in 5G Control and User Planes](references/research/Security%20Vulnerabilities%20in%205G%20Control%20and%20User%20Planes.pdf)
+- [Novel Zero-Trust Identity Framework for Agentic AI](references/research/Novel%20Zero-Trust%20Identity%20Framework%20for%20Agentic%20AI.pdf)
 
 ### External references
 

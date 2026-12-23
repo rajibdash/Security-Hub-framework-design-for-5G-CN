@@ -1,6 +1,6 @@
-# 6G Access-Stratum Security: Detailed Notes and Diagrams
+<h1 align="center">6G Access-Stratum Security: Detailed Notes and Diagrams</h1>
 
-This document is a detailed, structured rendering of [`references/6G Security.pdf`](../references/6G%20Security.pdf). It preserves the source's technical points and redraws its six figures as Mermaid diagrams so their relationships and flows remain readable in Markdown. The diagrams are explanatory recreations, not protocol specifications.
+This document is a detailed, structured rendering of [`references/industry/6G Security.pdf`](../../references/industry/6G%20Security.pdf). It preserves the source's technical points and redraws its six figures as Mermaid diagrams so their relationships and flows remain readable in Markdown. The diagrams are explanatory recreations, not protocol specifications.
 
 ## 1. Security landscape and design principles
 

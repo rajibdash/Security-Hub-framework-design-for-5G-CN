@@ -8,12 +8,13 @@ Description: This module implements the AI Agent running on the gNodeB / Edge UE
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import secrets
 from typing import Dict, Tuple
 
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from river import anomaly, compose, preprocessing
+from river import preprocessing
 
 
 class RANSecurityAIAgent:
@@ -22,6 +23,10 @@ class RANSecurityAIAgent:
     Evaluates behavioral trust via streaming ML, generates ECDSA signatures for
     5G Core AI Domain access, and continuously updates its model.
     """
+
+    MIN_TRAINING_SAMPLES = 20
+    COLD_START_TRUST = 0.0
+    MAX_NORMAL_DEVIATION = 3.0
 
     def __init__(self, device_id: str, trust_threshold: float = 0.70):
         self.device_id = device_id
@@ -34,13 +39,9 @@ class RANSecurityAIAgent:
             format=serialization.PublicFormat.SubjectPublicKeyInfo,
         )
 
-        # Online / Continuous Learning Pipeline (StandardScaler + Half-Space Trees)
-        self.model = compose.Pipeline(
-            preprocessing.StandardScaler(),
-            anomaly.HalfSpaceTrees(
-                n_trees=25, height=8, window_size=100, seed=42
-            ),
-        )
+        # Online / Continuous Learning baseline: streaming mean and variance per
+        # metric, scored by the largest deviation from the learned behavior.
+        self.model = preprocessing.StandardScaler()
         self.samples_trained = 0
 
     def extract_telemetry_features(
@@ -57,14 +58,23 @@ class RANSecurityAIAgent:
 
     def evaluate_trust_score(self, features: Dict[str, float]) -> float:
         """Returns a behavioral trust score between 0.0 (anomalous) and 1.0 (trusted)."""
-        if self.samples_trained < 20:
-            # Cold-start conservative trust before baseline stabilizes
-            return 0.75
+        if self.samples_trained < self.MIN_TRAINING_SAMPLES:
+            # Fail closed: no clearance before a benign baseline exists
+            return self.COLD_START_TRUST
+        if not all(math.isfinite(value) for value in features.values()):
+            return 0.0
 
-        # HalfSpaceTrees returns anomaly score in [0, 1] where higher = more anomalous
-        anomaly_score = self.model.score_one(features)
-        trust_score = round(1.0 - anomaly_score, 4)
-        return trust_score
+        deviation = 0.0
+        for name, z_score in self.model.transform_one(features).items():
+            if self.model.vars[name] == 0:
+                # A constant metric has no spread, so any change is unexplained
+                if features[name] != self.model.means[name]:
+                    return 0.0
+                continue
+            deviation = max(deviation, abs(z_score))
+        if deviation <= self.MAX_NORMAL_DEVIATION:
+            return 1.0
+        return round(self.MAX_NORMAL_DEVIATION / deviation, 4)
 
     def continuous_train(
         self, raw_telemetry: Dict[str, float], is_verified_benign: bool = True

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Train and validate the OTA simulation anomaly baseline.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -14,20 +19,18 @@ from security_hub.ml.ota_detector import (
 )
 
 
-DATASET_VERSION = "synthetic-ota-outcomes-v1"
+DATASET_VERSION = "synthetic-ota-outcomes-v2"
 DATASET_SEED = 20261201
 
 
 def synthetic_nominal_row(rng: random.Random) -> dict[str, float]:
     accepted = rng.uniform(0.0, 0.003)
-    accepted_packets = max(accepted / 20.0, 0.0002)
+    delivery = rng.uniform(0.955, 0.999)
     return {
         "accepted_mutation_rate": accepted,
-        "conditional_mutation_rate": min(
-            0.25, accepted / max(accepted_packets, accepted)
-        ),
+        "conditional_mutation_rate": accepted / delivery,
         "targeted_mutation_rate": accepted * rng.uniform(0.0, 0.75),
-        "delivery_rate": rng.uniform(0.955, 0.999),
+        "delivery_rate": delivery,
         "transport_reject_rate": rng.uniform(0.0, 0.04),
         "application_schema_reject_rate": rng.uniform(0.0, 0.005),
         "delivery_timeout_rate": rng.uniform(0.0, 0.005),

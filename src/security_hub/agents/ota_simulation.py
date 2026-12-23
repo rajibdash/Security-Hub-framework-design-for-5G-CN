@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Advisory analysis of OTA packet-model simulation reports.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

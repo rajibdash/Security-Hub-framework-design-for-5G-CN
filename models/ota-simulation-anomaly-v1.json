@@ -9,20 +9,20 @@
       "scale": 0.001740888323357854
     },
     "conditional_mutation_rate": {
-      "center": 0.25,
-      "scale": 1e-06
+      "center": 0.001571755008086939,
+      "scale": 0.001212897339084267
     },
     "delivery_rate": {
-      "center": 0.97712211067924,
-      "scale": 0.01585718618038313
+      "center": 0.9749098485456367,
+      "scale": 0.01592943386491211
     },
     "delivery_timeout_rate": {
       "center": 0.0024608803693354367,
       "scale": 0.0019917814336826373
     },
     "targeted_mutation_rate": {
-      "center": 0.0004146011501736589,
-      "scale": 0.00042804984208078114
+      "center": 0.0005088315934514654,
+      "scale": 0.0005299169767064208
     },
     "transport_reject_rate": {
       "center": 0.018546052162951777,
@@ -39,12 +39,12 @@
   "threshold": 3.5,
   "training_rows": 320,
   "validation": {
-    "dataset": "synthetic-ota-outcomes-v1",
+    "dataset": "synthetic-ota-outcomes-v2",
     "dataset_seed": 20261201,
-    "dataset_sha256": "05ca813d39f2b3d6c234f4ce62e6bc245d5225b3b257a9e162c17b7cf9236e58",
+    "dataset_sha256": "feeb9241e2e91177fc2ec6c789c6900a0573ed3ce0076d256ba935040adb9e7a",
     "false_negative": 0,
-    "false_positive": 2,
-    "false_positive_rate": 0.016666666666666666,
+    "false_positive": 0,
+    "false_positive_rate": 0.0,
     "gates": {
       "max_false_positive_rate": 0.05,
       "minimum_recall": 0.95,
@@ -55,7 +55,7 @@
     "review_rows": 120,
     "rows": 240,
     "threshold_selection": "fixed robust-z design threshold",
-    "true_negative": 118,
+    "true_negative": 120,
     "true_positive": 120
   }
 }

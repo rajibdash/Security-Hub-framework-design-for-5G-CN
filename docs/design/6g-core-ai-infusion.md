@@ -1,8 +1,8 @@
-# AI infusion in the 6G Core: Detailed design
+<h1 align="center">AI infusion in the 6G Core: Detailed design</h1>
 
 ## Purpose and status
 
-This design note translates the supplied **6G Core AI Infusion: Coexistence of AI within Network Functions and a Separate AI Subsystem** presentation into a core-network-oriented architecture and operating model. It covers the presentation's seven sections, common capabilities, diagrams, tables, recommendations, cited contribution records, and acronyms. The source PDF is in [`references/6G Core AI Infusion.pdf`](../references/6G%20Core%20AI%20Infusion.pdf).
+This design note translates the supplied **6G Core AI Infusion: Coexistence of AI within Network Functions and a Separate AI Subsystem** presentation into a core-network-oriented architecture and operating model. It covers the presentation's seven sections, common capabilities, diagrams, tables, recommendations, cited contribution records, and acronyms. The source PDF is in [`references/industry/6G Core AI Infusion.pdf`](../../references/industry/6G%20Core%20AI%20Infusion.pdf).
 
 **Status and scope.** The source is a proposal for discussion of Key Issue (KI) 18 in the 3GPP Release 20 6G System architecture study, not a normative 3GPP specification. Solution Variants (SVs) 18.1 and 18.3 are the study's integrated and separate-domain arrangements. A sidecar is an implementation choice proposed in the presentation, not an entity defined by the study. The diagrams below retain the source's generic terms—such as *connectivity NF*—rather than assigning unsubstantiated standardized NF names or inventing interfaces. The source describes an AI domain logically within the overall 6G Core while separate from its packet-switched (PS) domain.
 
@@ -19,10 +19,10 @@ Both arrangements share context, model, policy, capability access, monitoring, i
 
 ```mermaid
 flowchart LR
-    UE[UE] --> ENTRY[Intent entry and transport]
     AF[Application function] --> ENTRY
     ENTRY --> INTENT[Intent handling and coordination]
     INTENT --> ACTION[Intent fulfilment / NF service invocation]
+    UE[UE] --> ENTRY[Intent entry and transport]
 
     subgraph CORE[6G Core]
       subgraph AID[Separate logical AI subsystem]
@@ -31,28 +31,28 @@ flowchart LR
         TRAIN[Network analysis, model training and evaluation]
         POLICY[Policy preparation and objective coordination]
         TRANS[Translator function]
+        INTENT --> TRANS
         TRAIN --> INTENT
         POLICY --> INTENT
-        INTENT --> TRANS
       end
       subgraph PSD[PS domain / connectivity functions]
         NF1[Connectivity NF]
         NF2[Connectivity NF]
         NEF[Enhanced NEF / closed-loop exposure]
       end
-      subgraph LOCAL[NF-associated AI; embedded, sidecar or nearby service]
+      subgraph LOCAL["NF-associated AI;<br/>embedded, sidecar<br/>or nearby service"]
         LAI[Local inference]
       end
-      TRANS -->|NF services and monitoring requests| NF1
-      TRANS -->|NF services and monitoring requests| NF2
-      NF1 <--> LAI
-      NF2 <--> LAI
-      NF1 --> NEF
       NF2 --> NEF
-      NEF -. closed-loop feedback .-> INTENT
+      NF1 <--> LAI
       NF1 -. outcomes and context .-> TRAIN
+      TRANS -->|NF services and monitoring requests| NF2
+      NEF -. closed-loop feedback .-> INTENT
+      TRANS -->|NF services and monitoring requests| NF1
       NF2 -. outcomes and context .-> TRAIN
+      NF2 <--> LAI
       TRAIN -. versioned models, policies and operating parameters .-> LAI
+      NF1 --> NEF
     end
 
     classDef proposed fill:#f2efff,stroke:#6550c8,color:#201b45;
@@ -167,13 +167,11 @@ flowchart LR
         CNF1 --- INTERNAL
         CNF2 --- INTERNAL
       end
-      TF -->|NF service requests| CNF1
-      TF -->|NF service requests| CNF2
-      CNF1 <-->|Capability and monitoring exchange| TF
-      CNF2 <-->|Capability and monitoring exchange| TF
+      TF <-->|NF service requests;<br/>capability and monitoring exchange| CNF1
+      TF <-->|NF service requests;<br/>capability and monitoring exchange| CNF2
       ENEF -. closed-loop interworking .-> AIF
     end
-    AID -.-|Logical separation| PSD
+    PSD -.-|Logical separation| AID
 ```
 
 **Logical separation is not physical separation.** The separate subsystem may be co-located with core functions, placed at an edge site, or distributed across infrastructure. Physical placement should follow response time and processing scope. Defined interfaces connect the logically distinct components in each placement.
@@ -233,7 +231,6 @@ The logical steps stay the same even though the host function changes:
 
 ```mermaid
 sequenceDiagram
-    autonumber
     participant C as UE or AF
     participant E as Entry / access intermediary
     participant H as Planner or AI-domain functions

@@ -1,3 +1,8 @@
+"""
+Author: Rajib Dash
+Description: Packet dispositions, outcome ledger, and report metrics.
+"""
+
 from __future__ import annotations
 
 import math

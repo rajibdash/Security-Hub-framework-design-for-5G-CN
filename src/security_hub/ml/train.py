@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Train the telemetry baseline from JSONL input.
+"""
+
 from __future__ import annotations
 
 import argparse

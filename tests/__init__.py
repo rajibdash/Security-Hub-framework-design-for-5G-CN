@@ -1,3 +1,6 @@
 #!/usr/bin/env python3
 
-"""Tests for the Security Hub AI reference implementation."""
+"""
+Author: Rajib Dash
+Description: Tests for the Security Hub AI reference implementation.
+"""

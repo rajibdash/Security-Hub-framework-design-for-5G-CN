@@ -1,3 +1,8 @@
+"""
+Author: Rajib Dash
+Description: Packet fixtures, checksums, and bit operations.
+"""
+
 from __future__ import annotations
 
 import ipaddress

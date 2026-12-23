@@ -1,8 +1,8 @@
-# 5G Core Security Hub — Implementation Design Notes
+<h1 align="center">5G Core Security Hub — Implementation Design Notes</h1>
 
-> A Draft candidate for review and possible later README integration.
-> This is not final or authoritative project documentation
-> and not influencing to any telco objectives rather personal investigations.
+> **Status:** draft for review and possible later integration into the README. These notes are personal
+> investigations. They are not final or authoritative project documentation and do not represent the
+> objectives of any telecom operator.
 
 ## Purpose and placement
 
@@ -17,9 +17,9 @@ Figure 1 in the reference paper is a scope overview, not a network topology. Thi
 flowchart LR
     Figure["5G core security topics"]
     SBA["Service-based architecture<br/>and Network Functions"]
-    Access["UE / NG-RAN</br>connection</br>management<br/>and handover"]
-    Mechanisms["5G security mechanisms<br/>5G-AKA</br>• control plane</br>• user plane<br/>roaming</br> • non-roaming"]
-    CAPIF["Common API</br>Framework<br/>and</br>API security"]
+    Access["UE / NG-RAN<br/>connection<br/>management<br/>and handover"]
+    Mechanisms["5G security mechanisms<br/>5G-AKA<br/>control plane • user plane<br/>roaming • non-roaming"]
+    CAPIF["Common API<br/>Framework<br/>and<br/>API security"]
 
     Figure --> SBA
     Figure --> Access
@@ -152,8 +152,13 @@ The complete design document (`docs/README.md`) contains additional views whose 
 
 ## How to isolate unverified/untrusted devices in a _Quarantine Slice_ before granting access to the Production PS Domain.
 
-There would be approach in 3 stages, On-Device Bootstrap AI Agent & eBPF (+ Kernel-Level Socket Lockdown) Socket Gating, then below 5G core signaling and 
-a MLOps Pipeline for Continuous Device Integrity maintain. I will add some simulated behaviour here in repo.
+The proposed approach has three stages:
+
+1. **On-device gating:** a bootstrap AI agent uses eBPF to lock down sockets at kernel level, so no other on-device agent can reach the network yet.
+2. **5G core signaling:** the device first receives only a quarantine slice. After its attestation is verified, the core updates its allowed slice to the production PS domain, as shown below.
+3. **Continuous integrity:** an MLOps pipeline keeps checking device integrity after access is granted.
+
+Simulated behaviour for this flow will be added to this repository. The existing [`run_simulation.py`](../../examples/run_simulation.py) example covers only signed device clearance and telemetry-based blocking.
 
 ```text
 
@@ -187,4 +192,4 @@ a MLOps Pipeline for Continuous Device Integrity maintain. I will add some simul
 
 ## Reference
 
-- [A Systematic Analysis of 5G Networks With a Focus on 5G Core Security](../references/A_Systematic_Analysis_of_5G_Networks_With_a_Focus_.pdf)
+- [A Systematic Analysis of 5G Networks With a Focus on 5G Core Security](../../references/research/A_Systematic_Analysis_of_5G_Networks_With_a_Focus_.pdf)

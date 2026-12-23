@@ -1,3 +1,8 @@
+"""
+Author: Rajib Dash
+Description: Deterministic synthetic traffic generation.
+"""
+
 from __future__ import annotations
 
 import random

@@ -4,7 +4,7 @@
 Author: Rajib Dash
 Description: This module simulates the 5G Core Security Anchor 
 or 'AI Domain Ingress Gateway'. It validates the cryptographic 
-signature, isolate invalid signature device, prevents replay 
+signature, isolates devices with invalid signatures, prevents replay 
 attacks via nonces, checks token freshness, and enforces minimum 
 AI trust scores.
 """
@@ -60,8 +60,11 @@ class FiveGCoreAIDomainGateway:
             )
 
         # 3. Timestamp freshness check
-        token_time = datetime.fromisoformat(payload["timestamp"])
-        age = (datetime.now(timezone.utc) - token_time).total_seconds()
+        try:
+            token_time = datetime.fromisoformat(payload["timestamp"])
+            age = (datetime.now(timezone.utc) - token_time).total_seconds()
+        except (KeyError, TypeError, ValueError):
+            return False, "REJECTED: Missing or malformed timestamp."
         if age > self.max_token_age_sec or age < -5:
             return (
                 False,
@@ -80,7 +83,7 @@ class FiveGCoreAIDomainGateway:
                 canonical_bytes,
                 ec.ECDSA(hashes.SHA256()),
             )
-        except InvalidSignature:
+        except (InvalidSignature, TypeError, ValueError):
             return (
                 False,
                 "REJECTED: Cryptographic ECDSA signature verification failed!",

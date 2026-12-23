@@ -1,6 +1,6 @@
-# Security Hub AI agents and ML baseline
+<h1 align="center">Security Hub AI agents and ML baseline</h1>
 
-This package is a runnable, defensive reference implementation of the AI-infusion design in [`docs/6g-core-ai-infusion.md`](../docs/6g-core-ai-infusion.md). It maps intent handling, placement, local inference, cross-NF analysis, governance, and translation to explicit Python components. It is a prototype, not a 3GPP implementation or production-ready control plane.
+This package is a runnable, defensive reference implementation of the AI-infusion design in [`docs/design/6g-core-ai-infusion.md`](../design/6g-core-ai-infusion.md). It maps intent handling, placement, local inference, cross-NF analysis, governance, and translation to explicit Python components. It is a prototype, not a 3GPP implementation or production-ready control plane.
 
 ## Safety and integration boundary
 
@@ -15,9 +15,10 @@ This package is a runnable, defensive reference implementation of the AI-infusio
 ```text
 src/security_hub/
   agents/       governance, intent planning, placement, local inference, analysis, translation
+  gateway/      core ingress gateway simulation (legacy extra)
   ml/           fixed telemetry features, robust baseline detector, JSONL training CLI
 tests/          unit and safety-boundary tests
-examples/       synthetic baseline telemetry
+examples/       synthetic inputs and the device clearance demo
 ```
 
 ## Train and use a baseline
@@ -39,9 +40,15 @@ Training JSONL contains one object per event, with all six finite, non-negative 
 
 The detector uses per-feature medians and median absolute deviations (with an IQR/constant-feature fallback). Its score is the largest robust z-score; the default alert threshold is 3.5. This is a transparent baseline, not a calibrated threat classifier. Evaluate it against representative benign and labeled anomalous data before relying on alerts. Model files are JSON rather than executable pickle artifacts.
 
-Run tests with `python -m unittest discover -s tests`.
+Run tests with `python -m unittest discover -s tests`. Tests that need the `legacy` extra are skipped when it is not installed.
 
-## Component map (_need more detail thinking to expand with agents_)
+## Device clearance demo
+
+With the `legacy` extra installed, run `python examples/run_simulation.py`. It shows a trained edge agent obtaining clearance with a signed token, the gateway rejecting a tampered token, and the agent refusing to sign for anomalous telemetry. An agent with fewer than 20 benign training samples never requests clearance.
+
+## Component map
+
+This map covers the current components and will be expanded as agents are added.
 
 | Agent Component | Purpose |
 | --- | --- |
@@ -58,7 +65,7 @@ Use the model lifecycle and NF authority rules in the design note: an inference 
 ## OTA packet-model simulation
 
 The OTA implementation is an isolated, socket-free `packet_model` that follows
-[`docs/ota-bit-flip-simulation-design.md`](../docs/ota-bit-flip-simulation-design.md).
+[`docs/design/ota-bit-flip-simulation-design.md`](../design/ota-bit-flip-simulation-design.md).
 It validates the 40-byte packet fixture, protects an arithmetic PDU, applies a
 predefined post-protection mask, records a single final disposition, and exports
 only sanitized aggregate evidence. `nr_loopback`, OAI, and RF/waveform claims
@@ -74,5 +81,7 @@ security-hub-run-ota examples/ota_packet_scenario.json --demo-context --no-pacin
 The committed model is trained from 320 deterministic nominal rows and has a
 240-row held-out validation gate. `OtaSimulationAnalysisAgent` requires a
 passed artifact, rejects no-injection reports, always requires human review,
-and sets `executable` to false. Model output is not evidence for production
+and sets `executable` to false. The command-line tool still completes runs without
+injected packets and reports them as not assessed. Expect every attacked
+`packet_model` run to be flagged, because all of its packets carry a mutation. Model output is not evidence for production
 admission, quarantine, or protection-policy changes.

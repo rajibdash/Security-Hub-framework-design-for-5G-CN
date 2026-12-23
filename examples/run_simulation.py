@@ -2,14 +2,18 @@
 
 """
 Author: Rajib Dash
-Description: To run E2E simulation and continous learning, 
+Description: To run E2E simulation and continuous learning, 
 Run this script to test normal onboarding, continuous model 
 adaptation, spoofed RF/DDoS anomaly blocking, and 
 cryptographic signature tamper detection (Integrity Test).
 """
+
+import json
 import random
-from core_gateway import FiveGCoreAIDomainGateway
-from device_agent import RANSecurityAIAgent
+
+from security_hub.agents.device_agent import RANSecurityAIAgent
+from security_hub.gateway.core_gateway import FiveGCoreAIDomainGateway
+
 
 def generate_normal_5g_telemetry() -> dict:
     return {
@@ -67,9 +71,13 @@ if __name__ == "__main__":
         ran_agent.continuous_train(live_sample, is_verified_benign=granted)
 
     print("\n--- Phase 3: Tampered Payload (Cryptographic Integrity Test) ---")
+    # Use a fresh token: a spent nonce would be rejected before the signature check
+    approved, token_or_err = ran_agent.generate_signed_clearance_token(
+        generate_normal_5g_telemetry()
+    )
     if approved:
         tampered_request = json.loads(json.dumps(token_or_err))
-        tampered_request["payload"]["trust_score"] = 0.99  # Attacker inflates score
+        tampered_request["payload"]["trust_score"] = 0.99  # Attacker alters score
         granted, message = core_gateway.verify_and_grant_clearance(
             tampered_request
         )

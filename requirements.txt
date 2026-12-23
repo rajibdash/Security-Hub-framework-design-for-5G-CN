@@ -1,0 +1,5 @@
+# Author: Rajib Dash
+# Dependencies of the optional device_agent and core_gateway modules.
+cryptography>=43.0.0
+river>=0.21.2
+pydantic>=2.9.0

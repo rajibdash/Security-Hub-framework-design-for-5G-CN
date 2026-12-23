@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 
+"""
+Author: Rajib Dash
+Description: Robust anomaly detector for OTA simulation aggregates.
+"""
+
 from __future__ import annotations
 
 import json
@@ -107,10 +112,12 @@ class OtaSimulationDetector:
         return isinstance(gates, Mapping) and gates.get("passed") is True
 
     def score(self, features: Mapping[str, float]) -> OtaSimulationScore:
-        values = extract_ota_features(features)
+        return self._score_values(extract_ota_features(features))
+
+    def _score_values(self, values: Mapping[str, float]) -> OtaSimulationScore:
         anomaly_score = max(
-            abs(values[name] - self.centers[name]) / self.scales[name]
-            for name in OTA_FEATURE_NAMES
+            abs(value - self.centers[name]) / self.scales[name]
+            for name, value in values.items()
         )
         return OtaSimulationScore(
             anomaly_score >= self.threshold,
@@ -130,6 +137,15 @@ class OtaSimulationDetector:
         rates = metrics.get("rates")
         if not isinstance(rates, Mapping):
             raise ValueError("report is missing rates")
+        if (
+            metrics.get("accepted_injected_packets") == 0
+            and rates.get("conditional_mutation_rate") is None
+        ):
+            # Every injected packet was rejected, so this rate has no denominator.
+            # Score the remaining features instead of inventing a value for it.
+            values = extract_ota_features({**rates, "conditional_mutation_rate": 0.0})
+            del values["conditional_mutation_rate"]
+            return self._score_values(values)
         return self.score(rates)
 
     def with_validation(
