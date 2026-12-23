@@ -142,6 +142,7 @@ One proposed countermeasure is a digital signature over selected SI. The aNB sig
 The first diagram depicts a victim UE in the presence of a false aNB and a genuine aNB. The source labels two arrows `A` and `B` but does not define them; they are therefore not assigned protocol meanings here. The second diagram shows the signature-generation inputs and the protected broadcast object.
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart LR
     subgraph scenario["(a) False-base-station scenario"]
         genuine["Genuine aNB"]
@@ -175,11 +176,12 @@ Separation also applies between DUs. On movement to a target DU, a distinct MAC 
 ### Figure 6 — Separate RRC, UP, and MAC keys
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     subgraph amfBoundary["AMF / ME security boundary"]
         amf[AMF]
     end
-    subgraph ranBoundary["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;aNB / ME security boundary"]
+    subgraph ranBoundary["#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;aNB / ME security boundary"]
         ank["K_aNB / NH"]
         krrc["K_RRC"]
         kup["K_UP"]

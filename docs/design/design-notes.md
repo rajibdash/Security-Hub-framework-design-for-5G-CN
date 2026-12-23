@@ -44,6 +44,7 @@ flowchart LR
 **Access, sessions, and user traffic:**
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Access, sessions, and user traffic
     subgraph Access["UE / RAN trust boundary"]
@@ -79,6 +80,7 @@ flowchart TB
 **Security Hub evidence and enforcement** (AMF and SMF appear twice because they both send events and apply decisions):
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Security Hub evidence and enforcement
     subgraph Operator["Operator platform / management boundary"]

@@ -42,11 +42,12 @@ The framework is shown in three views. "Security Hub" always means the security 
 **Discovery and identity:**
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Agent discovery and identity
     Agent["Agent instance"]
 
-    subgraph TrustServices["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Identity and trust services"]
+    subgraph TrustServices["#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;Identity and trust services"]
         ANS["Capability<br/>discovery service"]
         Issuer["Credential issuer /<br/>trust registry"]
         Resolver["DID resolver /<br/>identity registry"]
@@ -62,6 +63,7 @@ flowchart TB
 **Request and enforcement path:**
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Agent request and enforcement path
     subgraph AgentZone["Agent and workload zone"]
@@ -90,6 +92,7 @@ flowchart TB
 **Policy context, sessions, and revocation:**
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Policy context, sessions, and revocation in the Security Hub
     subgraph FiveGC["5G Core and operator platform"]
@@ -97,7 +100,7 @@ flowchart TB
         Platform["Orchestration<br/>and attestation"]
     end
 
-    subgraph Hub["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Security Hub"]
+    subgraph Hub["#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;Security Hub"]
         PIP["Policy information<br/>points"]
         PAP["Policy<br/>administration"]
         PDP["Policy decision point"]

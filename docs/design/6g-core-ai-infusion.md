@@ -20,12 +20,13 @@ Both arrangements share context, model, policy, capability access, monitoring, i
 **Request and action path** ("PS domain" means the PS domain / connectivity functions):
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Design summary: request and action path
     AF[Application function] --> ENTRY
     UE[UE] --> ENTRY
 
-    subgraph AID["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Separate AI subsystem"]
+    subgraph AID["#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;Separate AI subsystem"]
       ENTRY[Intent entry<br/>and transport] --> INTENT[Intent handling<br/>and coordination]
       INTENT --> TRANS[Translator function]
     end
@@ -48,9 +49,10 @@ flowchart TB
 **Learning and local inference** (the same two connectivity NFs exchange data with local inference):
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Design summary: learning and local inference
-    subgraph AID[Separate logical AI subsystem]
+    subgraph AID["Separate logical AI subsystem#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;"]
       POLICY[Policy preparation and<br/>objective coordination] --> INTENT[Intent handling<br/>and coordination]
       TRAIN[Network analysis, model<br/>training and evaluation] --> INTENT
     end
@@ -159,6 +161,7 @@ The architecture should describe externally visible functions and interactions i
 SV 18.3 describes an operator-managed AI domain that is logically separate from the PS domain while remaining within the overall 6G Core architecture. AI-domain functions process AI-related requests; a **translator function** maps relevant requests to services exposed by connectivity NFs. The source reports that a separate AI domain is compatible with AI used internally in PS-domain functions.
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     subgraph CORE[Overall 6G Core]
       direction TB
@@ -189,6 +192,7 @@ flowchart TB
 ### 2.3 Deployment flexibility
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     subgraph LOGICAL[Logical architecture]
       CONN[Connectivity functions] <-->|Defined<br/>interfaces| AI[Separate AI subsystem]
@@ -262,6 +266,7 @@ For **SV 18.1**, E is the intent-based access intermediary, H is the planner/coo
 ### 3.4 Placement diagrams by variant
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     subgraph V181[SV 18.1 — agent functions integrated in the 6G Core]
       direction TB
@@ -279,6 +284,7 @@ flowchart TB
 ```
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     subgraph CORE[6G Core]
       direction TB
@@ -441,6 +447,7 @@ The blueprint is shown in three views. Numbers 1–7 are the common capabilities
 **View 1: intent handling and governance**
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Blueprint view 1: intent handling and governance
     UE[UE] -->|Intent or request| ENTRY
@@ -461,6 +468,7 @@ flowchart TB
 **View 2: network actions and monitoring**
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Blueprint view 2: network actions and monitoring
     FULFIL[3. Intent fulfilment] -->|SV 18.1 executors or<br/>SV 18.3 translator| TRANSLATOR[Translator function<br/>in SV 18.3]
@@ -483,13 +491,14 @@ flowchart TB
 **View 3: shared learning and local inference** (models and policies go to the local AI of each NF, and each NF returns outcomes)
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: Blueprint view 3: shared learning and local inference
     subgraph NETWORK[PS domain]
       NFA[Connectivity NF A]
       NFB[Connectivity NF B]
     end
-    subgraph SHARED["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Separate logical AI subsystem"]
+    subgraph SHARED["#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;Separate logical AI subsystem"]
       ANALYSIS[Network analysis] --> TRAIN[Model training<br/>and evaluation]
       TRAIN --> POLICY[Policy preparation]
       POLICY --> OBJECTIVES[Objective<br/>coordination]

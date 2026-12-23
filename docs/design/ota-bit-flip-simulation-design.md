@@ -217,6 +217,7 @@ secret permutation to "correct" the attack.
 ## 4. Software decomposition and interfaces
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     subgraph Setup["1. Set up the experiment"]
         direction LR

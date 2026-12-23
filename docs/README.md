@@ -331,6 +331,7 @@ flowchart LR
 **Attach, bearers, and user traffic:**
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: 4G/LTE EPC: attach, bearers, and user traffic
     subgraph Access4G["Device and E-UTRAN"]
@@ -338,12 +339,12 @@ flowchart TB
         eNB["eNodeB<br/>LTE base station"]
     end
 
-    subgraph Control4G["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;EPC control"]
+    subgraph Control4G["#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;EPC control"]
         MME["MME<br/>Mobility and attach"]
         HSS["HSS<br/>Subscriber and auth data"]
     end
 
-    subgraph Gateways4G["EPC gateways&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;"]
+    subgraph Gateways4G["EPC gateways#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;"]
         SGW["SGW<br/>Serving gateway"]
         PGW["PGW<br/>PDN gateway / PCEF"]
     end
@@ -569,11 +570,12 @@ flowchart TB
 **Management access and user data:** approved access reaches the core only through the management plane, on a separate path from user data. The whole 5G Core boundary runs on cloud / virtualization infrastructure.
 
 ```mermaid
+%%{init: {"layout": "dagre"}}%%
 flowchart TB
     accTitle: ZTA management access and the separate user-data path
     PEP["Policy Enforcement Point<br/>(PEP)<br/>ZTNA gateway / admin proxy"]
 
-    subgraph Management["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;Management plane"]
+    subgraph Management["#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;#emsp;Management plane"]
         PAM["PAM / bastion"]
         Ops["Operations consoles<br/>and admin APIs"]
     end
